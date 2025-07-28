@@ -1,11 +1,11 @@
 # Chiamata di funzione
 > **Prerequisiti**
 >
-> [Assunzioni corso](./Assumptions.md)
+> [Assunzioni del corso](./Assumptions.md)
 >
 > Assembly x86
 > 
-> Binari ELF
+> [Binari ELF](./ELFs.md)
 >
 > ABI
 
