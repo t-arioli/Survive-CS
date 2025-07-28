@@ -1,7 +1,7 @@
 # Chiamata di funzione
 > **Prerequisiti**
 >
-> Assunzioni corso
+> [Assunzioni corso](./Assumptions.md)
 >
 > Assembly x86
 > 
