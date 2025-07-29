@@ -41,7 +41,7 @@ Il kernel crea lo spazio di indirizzi virtuali e chiama prima il _loader_, poi i
 
 > Lo spazio di indirizzi virtuali va da 0x08048000 (basso) a 0xC0000000 (alto).
 > Nelle versioni moderne di Linux questo spazio è randomizzato dall'ASLR.
-> Date le [**assunzioni del corso**]((./Assumptions.md)) del corso per noi rimane fisso.
+> Date le [**assunzioni del corso**](./Assumptions.md) del corso per noi rimane fisso.
 
 <img height=500 src="./.media/elfs2.png" />
 
