@@ -9,6 +9,7 @@
 >
 > ABI
 
+Questa sezione descrive la chiamata di funzione secondo la calling convention **_cdecl** (x86).
 Consideriamo ad esempio:
 ```
   cvar = foo(avar, bvar);
@@ -18,8 +19,8 @@ Le fasi con cui viene implementata questa chiamata sono:
 La lettura dei parametri viene fatta da destra verso sinistra. La push fa automaticamente `esp-0x4`, quindi lo spazio sullo stack è incrementato automaticamente. 
 Per esempio, prendendo degli offset casuali 0x14 (20 in decimale) e 0x18 (24 in decimale):
 ```
-  pushl -0x14(ebp) # push di bvar sullo stack
-  pushl -0x18(ebp) # push di avar sullo stack
+  pushl -0x14(%ebp) # push di bvar sullo stack
+  pushl -0x18(%ebp) # push di avar sullo stack
 ```
 Lo stack ora risulta nello stato seguente:
 ```
@@ -42,7 +43,7 @@ quindi l'istruzione da eseguire non appena si ritornerà dalla funzione `foo()`)
 Per esempio, immaginando che l'indirizzo di `foo()` sia a 0x8048484:
 ```
   call <foo> # tradotto in:
-             #   push eip
+             #   push %eip
              #   jmp 0x8048484
 ```
 Lo stack ora risulta:
@@ -68,8 +69,8 @@ Bisogna quindi salvare l'attuale valore di `ebp`, che indica il confine tra stac
 
 Una volta fatto, definiamo l'attuale `esp` come il nuovo `ebp` per `foo()` (è come se rendessimo lo stack trasparente a tutto quello allocato fin'ora).
 ```
-  pushl ebp      # push del "vecchio" ebp sullo stack
-  mov esp, ebp   # carica il valore di esp come nuovo ebp
+  pushl %ebp      # push del "vecchio" ebp sullo stack
+  mov %esp, %ebp   # carica il valore di esp come nuovo ebp
 ```
 Graficamente:
 ```
@@ -102,8 +103,8 @@ rendendo di fatto inacessibile tutto quello allocato sotto) e `pop ebp` (che va 
 per inserirlo all'interno del registro `ebp`). La pop fa automaticamente `esp+0x4`. 
 ```
   leave # tradotto in:
-             #   mov ebp, esp   
-             #   pop ebpp
+             #   mov %ebp,%esp   
+             #   pop %ebp
   ret   # return
 ```
 Graficamente:
