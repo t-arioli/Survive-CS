@@ -1,9 +1,14 @@
 # Binari ELF
+
+| Parte della sezione su ABI |
+|------------------------------|
+| Questa pagina è un approfondimento della sezione [x86 Application Binary Interface](./x86_ABI.md). |
+
 > **Prerequisiti**
 >
 > [Assunzioni del corso](./Assumptions.md)
 >
-> ABI
+> [ABI](./x86_ABI.md)
 
 File che contiene tutte le info sul come l'eseguibile è organizzato in esso e su come caricarlo in memoria per l'esecuzione. Contiene inoltre dettagli sul tipo di binario (se è una liberia
 o un file eseguibile vero e proprio), il suo entry point (sempre nel caso sia un eseguibile), la sua architettura e su come sono organizzati le **sections**.
