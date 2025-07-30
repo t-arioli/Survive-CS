@@ -1,13 +1,18 @@
 # Chiamata di funzione
+
+| Parte della sezione su ABI |
+|------------------------------|
+| Questa pagina è un approfondimento della sezione [x86 Application Binary Interface](./x86_ABI.md). |
+
 > **Prerequisiti**
 >
 > [Assunzioni del corso](./Assumptions.md)
 >
-> Assembly x86
+> [Assembly x86](./x86_ISA.md)
 > 
 > [Binari ELF](./ELFs.md)
 >
-> ABI
+> [ABI](./x86_ABI.md)
 
 Questa sezione descrive la chiamata di funzione secondo la calling convention **_cdecl** (x86).
 
@@ -16,6 +21,9 @@ Consideriamo ad esempio:
   cvar = foo(avar, bvar);
 ```
 Le fasi con cui viene implementata questa chiamata sono:
+### 0: Push di eax, ecx ed edx sullo stack (opzionale)
+Se questi registri servono dopo il ritorno dalla funzione al chiamante (lo deduce il compilatore in fase di compilazione) allora vengono pushati sullo stack. In base all'ABI sono responsabilità del chiamante questi registri, mentre il chiamato sarà libero di usarli.
+
 ### 1: Push dei parametri sullo stack
 La lettura dei parametri viene fatta da destra verso sinistra. La push fa automaticamente `esp-0x4`, quindi lo spazio sullo stack è incrementato automaticamente. 
 Per esempio, prendendo degli offset casuali 0x14 (20 in decimale) e 0x18 (24 in decimale):
@@ -97,6 +105,8 @@ Lo spazio allocato sullo stack contenente parametri passati a `foo()` (`avar` e 
 
 A questo punto il controllo passa effettivamente a `foo()`.
 ### 4: foo() fa cose
+In base all'ABI, è responsabilità del chiamato salvare i valori precedentemente salvati nei registri **callee-saved**: al termine dell'esecuzione dovrà poi ripristinarli in modo che ritornino come erano per il chiamante.
+
 ### 5: Function Epilogue (recall)
 Al termine, bisogna restituire il controllo al chiamante. Prima, dobbiamo ristabilire lo stato della memoria come era prima della chiamata di `foo()`. 
 Ciò avviene tramite due istruzioni, `leave` e `ret`. `leave` è la composizione di `mov ebp, esp` (che va a caricare il base pointer di `foo()` come stack pointer,
