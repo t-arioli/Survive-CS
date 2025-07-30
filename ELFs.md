@@ -19,12 +19,15 @@ o un file eseguibile vero e proprio), il suo entry point (sempre nel caso sia un
 
   `$ readelf -l BINARY`
 - **Section Headers**: definiscono le sections (quali e dove sono):
-  - _**.init**_: istruzioni eseguibili che inizializzano il processo.
-  - _**.text**_: istruzioni eseguibili del programma, sono la traduzione del codice sorgente vero e proprio.
+  - **.init**: istruzioni eseguibili che inizializzano il processo.
+  - **.text**: istruzioni eseguibili del programma, sono la traduzione del codice sorgente vero e proprio.
     Contiene tutte le funzioni e infine il `main()`. L'entry point a runtime punta all'inizio di questa sezione. 
-  - _.**bss**_: variabili statiche globali non inizializzate.
-  - _**.data**_: variabili statiche globali inizalizzate.
-  - *altre ignorate per semplicità*
+  - .**bss**: variabili statiche globali non inizializzate.
+  - **.data**: variabili statiche globali inizalizzate.
+  - .plt: Procedure Linkage Table, usata per linking di librerie esterne.
+  - .rodata: read-only, contiene dati non modificabili (es. variabili dichiarate `const`).
+  - .debug: contiene informazioni per il debugging.
+  - .got: Global Offset Table
     
     `$ readelf -S BINARY`
     
@@ -44,6 +47,8 @@ Il kernel crea lo spazio di indirizzi virtuali e chiama prima il _loader_, poi i
 > Date le [**assunzioni del corso**](./Assumptions.md) del corso per noi rimane fisso.
 
 <img height=500 src="./.media/elfs2.png" />
+
+<img height=500 src="./.media/elfs3.png" />
 
 ---
 Fonti: 
