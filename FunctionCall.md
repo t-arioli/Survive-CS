@@ -10,6 +10,7 @@
 > ABI
 
 Questa sezione descrive la chiamata di funzione secondo la calling convention **_cdecl** (x86).
+
 Consideriamo ad esempio:
 ```
   cvar = foo(avar, bvar);
@@ -99,7 +100,7 @@ A questo punto il controllo passa effettivamente a `foo()`.
 ### 5: Function Epilogue (recall)
 Al termine, bisogna restituire il controllo al chiamante. Prima, dobbiamo ristabilire lo stato della memoria come era prima della chiamata di `foo()`. 
 Ciò avviene tramite due istruzioni, `leave` e `ret`. `leave` è la composizione di `mov ebp, esp` (che va a caricare il base pointer di `foo()` come stack pointer,
-rendendo di fatto inacessibile tutto quello allocato sotto) e `pop ebp` (che va ad estrarre il valore in cima allo stack, cioè proprio il base pointer del chiamante,
+rendendo di fatto inacessibile tutto quello allocato sotto, il cosiddetto _cleanup_ o pulizia del chiamante) e `pop ebp` (che va ad estrarre il valore in cima allo stack, cioè proprio il base pointer del chiamante,
 per inserirlo all'interno del registro `ebp`). La pop fa automaticamente `esp+0x4`. 
 ```
   leave # tradotto in:
