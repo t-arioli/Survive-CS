@@ -9,7 +9,7 @@ File ELF
 Linux 2.6 (2003) (pre ASLR)
 
 ### Architettura
-x86 (32 bit)
+x86 32 bit (1985, Intel 80386) e, in alcuni casi, x86 64 bit (2003, AMD Opteron)
 
 # Come simulare queste assunzioni
 
