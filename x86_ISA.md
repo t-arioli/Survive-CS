@@ -110,8 +110,33 @@ Le singole istruzioni, quando tradotte in codice macchina, sono composte da `OPC
   mov eax, [ebx+8]
   # eax contiene il contenuto di 0x00403A48
   ```
-- Push:
-- Pop:
+- Push: carica il contenuto di un registro o di un valore immediato in cima allo Stack e decrementa il valore di ESP di quanto è lo spazio che è stato appena allocato in modo che ESP punti effettivamente alla nuova cima dello stack.
+  ```
+  push SOURCE      #INTEL
+  push SOURCE      #AT&T
+  ```
+  ed è equivalente a:
+  ```
+  # push eax, INTEL
+  sub esp, 4
+  mov DWORD PTR [esp], eax
+  
+  # push %eax, AT&T
+  subl $4, %esp
+  movl %eax, (%esp)
+  ```
+- Pop: carica il contenuto in cima allo Stack (rimuovendolo) in un registro e aumenta il valore di ESP di quanto è lo spazio che è stato appena deallocato in modo che ESP effettivamente "si abbassi". Equivalente a:
+  ```
+  # pop eax, INTEL
+  mov eax, DWORD PTR [esp]
+  add esp, 4
+  
+  # pop %eax, AT&T
+  movl (%esp), %eax
+  addl $4, %esp
+  
+  ```
+> **Nota bene**: non credo si possa (o sia interessante) allocare/deallocare meno di 4B (2 Words), sicuramente di piu è impossibile in un'istruzione sola.
   
 ### Istruzioni aritmetiche
 - Addizione: `SOURCE` + `DESTINATION` e salva in `DESTINATION`
@@ -210,8 +235,15 @@ Le singole istruzioni, quando tradotte in codice macchina, sono composte da `OPC
 - Salto incondizionato: salta sempre verso quell'indirizzo (caricando il valore in EIP) o offset (sommandolo a quello già presente in OFFSET).
   
   `jmp ADDRESS/OFFSET`
-- Chiamata:
-- Return:
+- Chiamata: l'istruzione `call` pusha sullo stack il valore di EIP e salta all'indirizzo della funzione da chiamare. Equivalente a:
+  ```
+  push eip
+  jmp CALLEE
+  ```
+- Return: l'istruzione `ret` carica il valore in cima allo stack in EIP. Equivalente a:
+  ```
+  pop eip
+  ```
 ### Altre istruzioni
 - No operation: semplicemente passa all'istruzione successiva. Il suo OPCODE è **0x90**.
 - Interrupt di sistema: genera un'interruzione software con passaggio di controllo alla routine specificato dal valore.
