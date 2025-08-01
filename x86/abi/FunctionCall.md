@@ -2,17 +2,17 @@
 
 | Parte della sezione su ABI |
 |------------------------------|
-| Questa pagina è un approfondimento della sezione [x86 Application Binary Interface](./x86_ABI.md). |
+| Questa pagina è un approfondimento della sezione [x86 Application Binary Interface](../x86_ABI.md). |
 
 > **Prerequisiti**
 >
-> [Assunzioni del corso](./Assumptions.md)
+> [Assunzioni del corso](/Assumptions.md)
 >
-> [Assembly x86](./x86_ISA.md)
+> [Assembly x86](../x86_ISA.md)
 > 
 > [Binari ELF](./ELFs.md)
 >
-> [ABI](./x86_ABI.md)
+> [ABI](../x86_ABI.md)
 
 Questa sezione descrive la chiamata di funzione secondo la calling convention **_cdecl** (x86).
 
