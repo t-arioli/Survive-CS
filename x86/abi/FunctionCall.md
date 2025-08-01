@@ -21,7 +21,7 @@ Consideriamo ad esempio:
   cvar = foo(avar, bvar);
 ```
 Le fasi con cui viene implementata questa chiamata sono:
-### 0: Push di eax, ecx ed edx sullo stack (opzionale)
+### 0: Push di EAX, ECX ed EDX sullo stack (opzionale)
 Se questi registri servono dopo il ritorno dalla funzione al chiamante (lo deduce il compilatore in fase di compilazione) allora vengono pushati sullo stack. In base all'ABI sono responsabilità del chiamante questi registri, mentre il chiamato sarà libero di usarli.
 
 ### 1: Push dei parametri sullo stack
