@@ -1,15 +1,17 @@
 # x86 Application Binary Interface
+| [Torna su](/x86)|
+|------------------------------|
 > **Prerequisiti**
 >
-> [Assunzioni del corso](./Assumptions.md)
+> [Assunzioni del corso](/Assumptions.md)
 >
 > [x86 Instruction Set Architecture](./x86_ISA.md)
 
-Insieme l'interfaccia (quindi le regole e convenzioni) tra Sistema Operativo e eseguibile a livello di linguaggio macchina, quindi come chiamare le routine di sistema, come accedere e gestire la memoria, quali registri usare e come usarli, come caricare le librerie. In estrema sintesi, stabilire in anticipo _come_ l'eseguibile userà le risorse di sistema (hardware e OS) in modo che l'esecuzione segua correttamente il suo flusso. 
+È l'interfaccia (l'insieme di regole e convenzioni) tra Sistema Operativo e eseguibile a livello di linguaggio macchina, quindi come chiamare le routine di sistema, come accedere e gestire la memoria, quali registri usare e come usarli, come caricare le librerie. In estrema sintesi, stabilire in anticipo _come_ l'eseguibile userà le risorse di sistema (hardware e OS) in modo che l'esecuzione segua correttamente il suo flusso. 
 
 ## ELF
 Nell'ABI x86, il formato ELF è la specifica di come deve essere un file binario. 
-> [Vedi sezione **"Binari ELF"**](./ELFs.md)
+> [Vedi sezione **"Binari ELF"**](./abi/ELFs.md)
 
 ## Stack
 Lo Stack ("pila") è una struttura dati LIFO usata per gestire le funzioni: variabili locali e indirizzi di ritorno. È mappata su una specifica area di memoria al momento dell'esecuzione del binario, e cresce dagli indirizzi alti verso gli indirizzi bassi. Essendo LIFO bisogna avere sempre un riferimento all'indirizzo in cima ad esso e questo si trova all'interno del registro ESP (**Stack Pointer**).
@@ -23,7 +25,7 @@ La chiamata di funzione è implementata grazie allo stack, ma lo stack è sempli
 Le due principali sono:
 - **_cdecl**: default per compilatori C x86.
   - gli argomenti sono passati sullo stack, **da destra a sinistra**.
-  - il chiamante rimuove i parametri dallo stack dopo che il chiamato ha finito l'esecuzione.
+  - il chiamante rimuove i parametri dallo stack dopo che il chiamato ha finito l'esecuzione (non durante!)
   - il registro contenente il valore di ritorno è EAX.
   - il chiamante si occupa di salvare il contenuto di EAX, ECX ed EDX sullo stack, mentre gli altri sono responsabilità del chiamato.
 - **_fastcall**: default per compilatori C x86_64.
@@ -32,7 +34,7 @@ Le due principali sono:
   - il chiamante rimuove i parametri dallo stack dopo che il chiamato ha finito l'esecuzione.
   - il registro contenente il valore di ritorno è RAX (e RDX, se il valore di ritorno è a 128 bit).
   - il chiamante si occupa di salvare il contenuto di RAX, RDI, RSI, RDX, RCX, R8, R9, R10, R11 sullo stack, mentre RBX, RSP, RBP, R12, R13, R14, e R15 sono responsabilità del chiamato.
-> [Vedi sezione **"Chiamata di funzione"**](./FunctionCall.md) per i dettagli su come è definita una calling convention.
+> [Vedi sezione **"Chiamata di funzione"**](./abi/FunctionCall.md) per i dettagli su come è definita una calling convention.
 
 ---
 Fonti:
