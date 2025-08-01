@@ -4,27 +4,27 @@
 
 > **Prerequisiti**
 >
-> [Assunzioni del corso](./Assumptions.md)
+> [Assunzioni del corso](/Assumptions.md)
 
-L'ISA è l'insieme di istruzioni e operazioni che puoi eseguire in una microarchitettura. L'ISA è l'interfaccia logica verso l'hardware, mentre la microarchitettura è l'implementazione fisica. Il design è CISC (Complex Instruction Set Computer).
+L'ISA è l'insieme di istruzioni e operazioni che si possono eseguire in una microarchitettura. L'ISA è l'interfaccia logica verso l'hardware (_"come invocare l'hardware"_), mentre la microarchitettura è l'implementazione fisica. Il design è CISC (Complex Instruction Set Computer).
 
-> Date le [**assunzioni del corso**](./Assumptions.md) del corso vedremo x86 a 32 bit e in alcuni casi a 64, ma comunque solo il core dell'ISA
+> Date le [**assunzioni del corso**](/Assumptions.md) del corso consideriamo x86 a 32 bit e in alcuni casi a 64, ma comunque solo il core dell'ISA
 >
 
 ## Registri
 I registrano conservano i dati prima del trasferimento in memoria primaria. Sono la "memoria" più vicina al processore. 
 
-- Registri _General Purpose_:
+- Registri General Purpose:
   - per uso generico (EAX, EBX, ECX, EDX),
-  - per conservare _Source Index_ e _Destination Index_ nelle operazioni che coinvolgono stringhe (ESI, EDI),
-  - per gestire _Base Pointer_ e _Stack Pointer_ alle aree di memoria (EBP, ESP).
-- _Instruction Pointer_ (EIP): registro che conserva l'indirizzo dell'area di memoria contenente la prossima istruzione. Non modificabile direttamente ma solo con `jmp`, `call` e `ret` (vedi dopo) o leggendo dallo Stack.
-- EFLAGS: singolo registro dove ognuno dei 32 bit salva lo stato della computazione. Ogni bit è un flag booleano. 7
-  - _Program status_: indicano tutti gli esiti di una computazione: overflow, sign, zero, auxiliary carry (BCD), parity, carry.
-  - _Program control_: definicono il controllo dell'esecuzione.
-  - _System_: definiscono le operazioni che coinvolgono routine del kernel.
+  - per conservare Source Index e Destination Index nelle operazioni che coinvolgono stringhe (ESI, EDI),
+  - per gestire Base Pointer e Stack Pointer alle aree di memoria (EBP, ESP).
+- Instruction Pointer (EIP): registro che conserva l'indirizzo dell'area di memoria contenente la prossima istruzione. Non modificabile direttamente ma solo con `jmp`, `call` e `ret` (vedi dopo) o leggendo dallo Stack.
+- EFLAGS: singolo registro dove ognuno dei 32 bit salva lo stato della computazione. Ogni bit è un flag booleano. 
+  - Program status: indicano tutti gli esiti di una computazione: overflow, sign, zero, auxiliary carry (BCD), parity, carry.
+  - Program control: definicono il controllo dell'esecuzione.
+  - System: definiscono le operazioni che coinvolgono routine del kernel.
 
-    <img height=500 src="./.media/x86_ISA1.png" />
+    <img height=500 src="/.media/x86_ISA1.png" />
     
 
 - _Segments registers_ (ignora).
@@ -37,7 +37,7 @@ I registri hanno tutti il prefisso E per _Extended_ in quanto sostituiscono la p
 > AH + AL = AX = 16 bit
 > 
 > EAX = 32 bit
-<img height=500 src="./.media/x86_ISA2.png" />
+<img height=500 src="/.media/x86_ISA2.png" />
 
 ## Dimensione dei dati
 **1 WORD = 2B = 16 bit**
@@ -49,12 +49,12 @@ QWORD (Quad WORD) = 8B
 ## Sintassi Assembly
 Esistono due principali sintassi:
 
-- Intel: default in programmi Windows, di lettura più immediata. Ha la forma `OPERATION DESTINATION, SOURCE`.
+- Intel: default in programmi Windows, di lettura più immediata. Ha la forma `OPERATION` `DESTINATION`, `SOURCE`
   > Esempio: `mov eax, 0h` o `mov [ebx+4h],0h`
-- AT&T: default in programmi UNIX.  Ha la forma `OPERATION SOURCE, DESTINATION`.
+- AT&T: default in programmi UNIX.  Ha la forma `OPERATION` `SOURCE`, `DESTINATION`
   > Esempio: `movl $0x0, %eax` o `movl $0x0,0x4(%ebx)`
 
-Le singole istruzioni, quando tradotte in codice macchina, sono composte da `OPCODE` + `OPERANDS`:
+Le singole istruzioni, quando tradotte in codice macchina, sono composte da OPCODE + OPERANDS:
 
 - OPCODE: un codice per ogni operazione: mov da registro a registro, mov da specifico registro, OGNI SINGOLA COMBINAZIONE HA UN SUO OPCODE.
   Può essere presente anche un prefisso per la size (8, 16... bit). Tutti gli opcode + prefissi sono definiti nel manuale dell'ISA.
@@ -160,12 +160,15 @@ Le singole istruzioni, quando tradotte in codice macchina, sono composte da `OPC
   mul SOURCE     #AT&T
   ```
   OPERAND IMPLICITO: il registro EAX (o AX o AL)
+  
   DESTINATION IMPLICITA: dipende da SOURCE:
-  - se è un registro a 8 bit, viene scelto come operando implicito AL e il risultato del prodotto tra due numeri a 8 bit sarà un numero a 16 bit,
-    quindi DESTINATION sarà AX, sovrascrivendo quindi l'operando implcito (AL è la parte "low" di AX).
-  - se è un registro a 16 bit, viene scelto come operando implicito AX e il risultato sarà a 32 bit: i MSBs andranno in DX (i primi 16 bit)
+  - se è un registro a 8 bit, viene scelto come operando implicito AL (8 bit)
+    mentre DESTINATION sarà AX (in quanto il risultato del prodotto tra due numeri a 8 bit sarà un numero a 16 bit), sovrascrivendo quindi l'operando implicito (AL è la parte "low" di AX).
+  - se è un registro a 16 bit, viene scelto come operando implicito AX (16 bit) e il risultato sarà a 32 bit:
+    i MSBs andranno in DX (i primi 16 bit)
     mentre i LSBs andranno in AX (gli ultimi 16 bit), sovrascrivendo l'operando implicito.
-  - se è un registro a 32 bit, viene scelto come operando implicito EAX e il risultato sarà a 64 bit: i MSBs andranno in EDX (i primi 32 bit)
+  - se è un registro a 32 bit, viene scelto come operando implicito EAX (32 bit) e il risultato sarà a 64 bit:
+    i MSBs andranno in EDX (i primi 32 bit)
     mentre i LSBs andranno in EAX (gli ultimi 32 bit), sovrascrivendo l'operando implicito.
     
   Esiste anche la versione con segno `imul`.
@@ -175,11 +178,14 @@ Le singole istruzioni, quando tradotte in codice macchina, sono composte da `OPC
   div SOURCE     #AT&T
   ```
   OPERAND IMPLICITO: dipende da SOURCE:
-  - se è un registro a 8 bit, viene scelto come operando implicito AX per dividere un numero a 16 bit con uno a 8, e il risultato sarà a 8 bit:
-    quindi DESTINATION sarà AL e MODULE (il resto) sarà AH, sovrascrivendo quindi l'operando implicito (AL è la parte "low" di AX, AH quella "high").
-  - se è un registro a 16 bit, viene scelto come operando implicito la concatenazione DX:AX per dividere un numero a 32 bit (con MSBs i 16 in DX e LSBs i 16 in AX)
+  - se è un registro a 8 bit, viene scelto come operando implicito AX (16 bit) in modo da dividere un numero a 16 bit con uno a 8,
+    e il risultato sarà a 8 bit:
+    quindi DESTINATION sarà AL e MODULE (il resto) sarà AH,
+    sovrascrivendo quindi l'operando implicito (AL è la parte "low" di AX, AH quella "high").
+  - se è un registro a 16 bit, viene scelto come operando implicito la concatenazione DX:AX in modo da dividere un numero a 32 bit
+    (con MSBs i 16 in DX e LSBs i 16 in AX)
     con uno a 16, e il risultato sarà a 16 bit: quindi DESTINATION sarà AX e MODULE (il resto) sarà DX, sovrascrivendo quindi gli operandi impliciti.
-  - se è un registro a 32 bit, viene scelto come operando implicito la concatenazione EDX:EAX per dividere un numero a 64 bit (con MSBs i 32 in DX e LSBs i 32 in AX) con uno a 32, e il risultato sarà a 32 bit: quindi DESTINATION sarà EAX e MODULE (il resto) sarà EDX, sovrascrivendo quindi gli operandi impliciti.
+  - se è un registro a 32 bit, viene scelto come operando implicito la concatenazione EDX:EAX in modo da dividere un numero a 64 bit (con MSBs i 32 in DX e LSBs i 32 in AX) con uno a 32, e il risultato sarà a 32 bit: quindi DESTINATION sarà EAX e MODULE (il resto) sarà EDX, sovrascrivendo quindi gli operandi impliciti.
     
   Esiste anche la versione con segno `idiv`.
 - Comparazione: svolge `OPERAND 1` - `OPERAND 2` senza salvare il risultato e setta il bit ZF del registro EFLAGS a 1 se il risultato è 0 (sono uguali), a 0 se il risultato è diverso da 0 (sono diversi) (più altri bit di EFLAGS ma ignoriamo)
@@ -249,6 +255,9 @@ Le singole istruzioni, quando tradotte in codice macchina, sono composte da `OPC
   ```
 ### Altre istruzioni
 - No operation: semplicemente passa all'istruzione successiva. Il suo OPCODE è **0x90**.
+
+  `nop`
+
 - Interrupt di sistema: genera un'interruzione software con passaggio di controllo alla routine specificato dal valore.
   
   `int VALUE`
