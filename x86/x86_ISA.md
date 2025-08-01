@@ -274,6 +274,7 @@ I registri passano da 32 a 64 bit, seguendo la logica sopra definita (ora defini
 > Big Endian: il MSB è memorizzato nell'indirizzo più basso. Procedendo la lettura di memoria si arriva al LSB.
 >
 > Little Endian: il LSB è memorizzato nell'indirizzo più basso. Procedendo la lettura di memoria si arriva al MSB.
+
 x86 è Little Endian.
 
 ---
