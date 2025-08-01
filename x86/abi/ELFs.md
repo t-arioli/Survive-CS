@@ -2,13 +2,13 @@
 
 | Parte della sezione su ABI |
 |------------------------------|
-| Questa pagina è un approfondimento della sezione [x86 Application Binary Interface](./x86_ABI.md). |
+| Questa pagina è un approfondimento della sezione [x86 Application Binary Interface](../x86_ABI.md). |
 
 > **Prerequisiti**
 >
-> [Assunzioni del corso](./Assumptions.md)
+> [Assunzioni del corso](/Assumptions.md)
 >
-> [ABI](./x86_ABI.md)
+> [ABI](../x86_ABI.md)
 
 File che contiene tutte le info sul come l'eseguibile è organizzato in esso e su come caricarlo in memoria per l'esecuzione. Contiene inoltre dettagli sul tipo di binario (se è una liberia
 o un file eseguibile vero e proprio), il suo entry point (sempre nel caso sia un eseguibile), la sua architettura e su come sono organizzati le **sections**.
@@ -39,7 +39,7 @@ o un file eseguibile vero e proprio), il suo entry point (sempre nel caso sia un
 Descrizione completa: `$ man elf`
 
 
-<img height=500 src="./.media/elfs1.png" />
+<img height=500 src="/.media/elfs1.png" />
 
 
 ## Creazione del processo
@@ -49,11 +49,11 @@ Il kernel crea lo spazio di indirizzi virtuali e chiama prima il _loader_, poi i
 
 > Lo spazio di indirizzi virtuali va da 0x08048000 (basso) a 0xC0000000 (alto).
 > Nelle versioni moderne di Linux questo spazio è randomizzato dall'ASLR.
-> Date le [**assunzioni del corso**](./Assumptions.md) del corso per noi rimane fisso.
+> Date le [**assunzioni del corso**](/Assumptions.md) del corso per noi rimane fisso.
 
-<img height=500 src="./.media/elfs2.png" />
+<img height=500 src="/.media/elfs2.png" />
 
-<img height=500 src="./.media/elfs3.png" />
+<img height=500 src="/.media/elfs3.png" />
 
 ---
 Fonti: 
