@@ -1,5 +1,5 @@
 # x86 Instruction Set Architecture
-| [Torna su](./..)|
+| [Torna su](/x86)|
 |------------------------------|
 
 > **Prerequisiti**
