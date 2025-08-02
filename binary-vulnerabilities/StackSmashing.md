@@ -52,7 +52,7 @@ INDIRIZZI BASSI
 ```
 Il contenuto delle words già presenti sullo stack è stato sovrascritto!
 
-Nella sezione [**ABI**](/x86/x86_ABI.md) abbiamo visto che la poszione delle variabili sullo stack durante una [chiamata di funzione](/x86/abi/FunctionCall.md) è definita ed è sempre quella: **cosa succederebbe allora se sovrascrivessimo lo stack fino a modificare EIP?**
+Nella sezione [**ABI**](/x86/x86_ABI.md) abbiamo visto che la poszione delle variabili sullo stack durante una [chiamata di funzione](/x86/abi/FunctionCall.md) è definita ed è sempre quella: **cosa succederebbe allora se, prima del rientro da una funzione, sovrascrivessimo lo stack fino a modificare il valore di EIP salvato da ripristinare?**
 
 ## Fase 1:
 
