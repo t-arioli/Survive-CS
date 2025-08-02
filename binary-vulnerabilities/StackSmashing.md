@@ -147,6 +147,10 @@ A questo punto ci chiediamo cosa vorremmo eseguire. La scelta è una **shell** c
 ### main
 Cominciano scrivendo il codice che vogliamo eseguire, una semplice `execve` che lanci una shell:
 ```
+metti definizione execve
+```
+
+```
 void main() {
         char *name[2];
 
@@ -159,7 +163,26 @@ void main() {
 >**Nota bene**: di seguito metterò il sorgente direttamente dal paper di aleph01. Compilando il codice sopra otterremmo un codice assembly leggermente diverso a causa delle differenze delle versioni di gcc (e non a causa delle modalità definite, che sono identiche! 32 bit, no PIE, no ASLR, ...).
 > In fondo a noi interessa studiare come viene tradotto in modo da scrivere un codice **direttamente** in Assembly che replichi lo stesso comportamento. Questo verrà eseguito comunque su qualsiasi hardware costruito su piattaforma x86 che implementi la stessa ABI
 
-
+```
+(gdb) disassemble main
+Dump of assembler code for function main:
+0x8000130 <main>:       pushl  %ebp                                // function prologue: salva EBP vecchio
+0x8000131 <main+1>:     movl   %esp,%ebp                           // function prologue: nuovo EBP
+0x8000133 <main+3>:     subl   $0x8,%esp                           // function prologue: alloca name[2]
+0x8000136 <main+6>:     movl   $0x80027b8,0xfffffff8(%ebp)         //copia l'indirizzo di "/bin/sh" ($0x80027b8) in name[0]
+0x800013d <main+13>:    movl   $0x0,0xfffffffc(%ebp)               //copia NULL in name[1]
+0x8000144 <main+20>:    pushl  $0x0                                // push sullo stack terzo parametro (NULL)
+0x8000146 <main+22>:    leal   0xfffffff8(%ebp),%eax               // push sullo stack secondo parametro (name): indirizzo di name[0] in %eax
+0x8000149 <main+25>:    pushl  %eax                                // push sullo stack secondo parametro (name)
+0x800014a <main+26>:    movl   0xfffffff8(%ebp),%eax               // push sullo stack primo parametro (name[0]): contenuto di name[0] in %eax
+0x800014d <main+29>:    pushl  %eax                                // push sullo stack primo parametro (name[0])
+0x800014e <main+30>:    call   0x80002bc <__execve>                // call
+0x8000153 <main+35>:    addl   $0xc,%esp
+0x8000156 <main+38>:    movl   %ebp,%esp
+0x8000158 <main+40>:    popl   %ebp
+0x8000159 <main+41>:    ret
+End of assembler dump.
+```
 
 ### execve
 
