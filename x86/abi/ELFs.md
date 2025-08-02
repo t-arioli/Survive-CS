@@ -25,7 +25,7 @@ o un file eseguibile vero e proprio), il suo entry point (sempre nel caso sia un
   `$ readelf -l BINARY`
 - **Section Headers**: definiscono le sections (quali e dove sono):
   - **.init**: istruzioni eseguibili che inizializzano il processo.
-  - **.text**: istruzioni eseguibili del programma, sono la traduzione del codice sorgente vero e proprio.
+  - **.text**: istruzioni eseguibili del programma, sono la traduzione del codice sorgente vero e proprio. Questa sezione è marcata read-only e ogni tentativo di modifica porta a _segmentation fault_.
     Contiene tutte le funzioni e infine il `main()`. L'entry point a runtime punta all'inizio di questa sezione. 
   - .**bss**: variabili statiche globali non inizializzate.
   - **.data**: variabili statiche globali inizalizzate.
@@ -59,3 +59,4 @@ Il kernel crea lo spazio di indirizzi virtuali e chiama prima il _loader_, poi i
 Fonti: 
 - Slides e lezioni del corso
 - [Manuale di Linux sui file ELF](https://man7.org/linux/man-pages/man5/elf.5.html)
+- ["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article)
