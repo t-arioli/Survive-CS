@@ -123,14 +123,14 @@ _Domanda 2_: di quale OFFSET dobbiamo incrementare `*ret`? In `*ret` abbiamo car
 - e poi EIP
 in teoria **+12**. Verifichiamo:
 ```
- pwndbg> p/x $ebp                           //di fatto, ebp del chiamato contiene l'indirizzo dove è contenuto ebp del chiamante
+ pwndbg> p/x $ebp                        //di fatto, ebp del chiamato contiene l'indirizzo dove è contenuto ebp del chiamante
        $1 = 0xffffd23c
- pwndbg> p/x $ebp + 0x04                    //indirizzo di eip salvato (non accessibile direttamente)
+ pwndbg> p/x $ebp + 0x04                 //indirizzo di eip salvato (non accessibile direttamente)
        $2 = 0xffffd240
  pwndbg> p/x &buffer1 
        $3 = 0xffffd233
  pwndbg> p/x 0xffffd240 - 0xffffd233
-       $4 = 0xd                             //12!
+       $4 = 0xd                          //12!
 ```
 
 Se compiliamo e eseguiamo, vediamo:
@@ -141,10 +141,38 @@ $ ./example.out
 Ha saltato `x = 1;` !
 
 ## Fase 2: shellcode (cosa inseriamo)
+A questo punto ci chiediamo cosa vorremmo eseguire. La scelta è una **shell** così da poter eseguire tutti i comandi che vogliamo. Ma se il codice che stiamo exploitando non contiene alcuna chiamata alla shell, come possiamo ottenerla? Se potessimo iniettare del codice che lancia una shell, potremmo poi modificare l'EIP in modo che esegua quel codice iniettato. L'idea finale a questo punto diventa:
+> **Inserire il codice che vogliamo eseguire in un buffer e sovrascrivere l'indirizzo di ritorno in modo che punti all'interno del buffer stesso**
+
+### main
+Cominciano scrivendo il codice che vogliamo eseguire, una semplice `execve` che lanci una shell:
+```
+void main() {
+        char *name[2];
+
+        name[0] = "/bin/sh";
+        name[1] = NULL;
+        execve(name[0], name, NULL);
+
+}
+```
+>**Nota bene**: di seguito metterò il sorgente direttamente dal paper di aleph01. Compilando il codice sopra otterremmo un codice assembly leggermente diverso a causa delle differenze delle versioni di gcc (e non a causa delle modalità definite, che sono identiche! 32 bit, no PIE, no ASLR, ...).
+> In fondo a noi interessa studiare come viene tradotto in modo da scrivere un codice **direttamente** in Assembly che replichi lo stesso comportamento. Questo verrà eseguito comunque su qualsiasi hardware costruito su piattaforma x86 che implementi la stessa ABI
+
+
+
+### execve
+
+### exit
+
+### Jump & Call
+
+### 0 Problem
 
 
 
 ---
 Fonti:
 
-["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article)
+- ["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article)
+- Slides e lezioni dal corso
