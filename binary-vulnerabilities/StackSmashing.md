@@ -1,4 +1,4 @@
-# Stack smashing (o Buffer Overflows)
+# Stack smashing
 | [Torna su](/binary-vulnerabilities)|
 |------------------------------|
 > **Prerequisiti**
@@ -42,19 +42,30 @@ INDIRIZZI ALTI
 
 |----------------------| <- ebp
 |   AAAds gia allocate |
-|----------------------| 
-|         AAAA         |
-|----------------------|
-|         AAAA         |
-|----------------------| <- esp
+|----------------------|               ^
+|         AAAA         |               |
+|----------------------|               | Direzione di caricamento
+|         AAAA         |               |
+|----------------------| <- esp        |
 
 INDIRIZZI BASSI
 ```
 Il contenuto delle words già presenti sullo stack è stato sovrascritto!
 
-Nella sezione [**ABI**](/x86/x86_ABI.md) abbiamo visto che la poszione delle variabili sullo stack durante una [chiamata di funzione](/x86/abi/FunctionCall.md) è definita ed è sempre quella: **cosa succederebbe allora se, prima del rientro da una funzione, sovrascrivessimo lo stack fino a modificare il valore di EIP salvato da ripristinare?**
+Nella sezione [**ABI**](/x86/x86_ABI.md) abbiamo visto che la poszione delle variabili sullo stack durante una [chiamata di funzione](/x86/abi/FunctionCall.md) è definita ed è sempre quella: **cosa succederebbe allora se sovrascrivessimo lo stack fino a modificare il valore di EIP?**
 
-## Fase 1:
+## Fase 1: buffer overflow
+> [Rivedi la struttura dei file ELF](/x86/abi/ELFs.md#struttura)
+
+Definiamo **buffer overflow** quanto descritto sopra: il contenuto da inserire nel buffer "straborda" dallo spazio allocato. Questo comporta la sovracsrittura di valori precedentemente allocati. Se il contenuto è talmente lungo da raggiungere EIP salvato abbiamo, al rientro dalla funzione (che può anche essere il `main`, in quanto è invocato da `_start`), una classica **Segmentation fault**, in quanto il "nuovo" indirizzo presente in EIP non è la next instruction di `_start` ma un valore causale (che può appartenere ad altre aree di memoria o essere addirittura fuori dallo spazio di indirizzi virtuali).
+
+> _start è il vero punto d’ingresso del programma a runtime, e (tra le altre cose) invoca main. È definito nella libreria **libc** fornita dal Linker.
+
+
+
+
+
+
 
 ---
 Fonti:
