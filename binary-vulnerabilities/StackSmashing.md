@@ -190,25 +190,36 @@ End of assembler dump.
 ```
 (gdb) disassemble __execve
 Dump of assembler code for function __execve:
-0x80002bc <__execve>:   pushl  %ebp                           // function prologue     
-0x80002bd <__execve+1>: movl   %esp,%ebp                      // function prologue
-0x80002bf <__execve+3>: pushl  %ebx                           // function prologue (callee-saved, ricorda le calling conventions)
-0x80002c0 <__execve+4>: movl   $0xb,%eax                      /* copia 11 (0xb) in %eax
-                                                                 11 è l'identificativo di execve nella syscall table
-                                                                 serve al kernel per sapere quale istruzione eseguire
-                                                                 (altri dettagli non ci interessano) */
-0x80002c5 <__execve+9>: movl   0x8(%ebp),%ebx                 // copia indirizzo di "/bin/sh" in EBX
-0x80002c8 <__execve+12>: movl   0xc(%ebp),%ecx                // copia indirizzo di name[] in ECX
-0x80002cb <__execve+15>: movl   0x10(%ebp),%edx               // copia indirizzo di NULL in EDX
-                                                              /* questo è previso da libc: trasferisce gli argomenti della syscall
-                                                                nei registri %eax, %ebx, %ecx, %edx secondo l’ABI x86.
-                                                                è il modo in cui si passa in kernel mode */
-0x80002ce <__execve+18>: int    $0x80                         // invocazione syscall
-...                                                           // istruzioni al ritorno che non ci interessano
+0x80002bc <__execve>:   pushl  %ebp                      // function prologue     
+0x80002bd <__execve+1>: movl   %esp,%ebp                 // function prologue
+0x80002bf <__execve+3>: pushl  %ebx                      // function prologue (callee-saved, ricorda le calling conventions)
+0x80002c0 <__execve+4>: movl   $0xb,%eax                 /* copia 11 (0xb) in %eax
+                                                            11 è l'identificativo di execve nella syscall table
+                                                            serve al kernel per sapere quale istruzione eseguire
+                                                            (altri dettagli non ci interessano) */
+0x80002c5 <__execve+9>: movl   0x8(%ebp),%ebx            // copia indirizzo di "/bin/sh" in EBX
+0x80002c8 <__execve+12>: movl   0xc(%ebp),%ecx           // copia indirizzo di name[] in ECX
+0x80002cb <__execve+15>: movl   0x10(%ebp),%edx          // copia indirizzo di NULL in EDX
+                                                         /* questo è previso da libc: trasferisce gli argomenti della syscall
+                                                            nei registri %eax, %ebx, %ecx, %edx secondo l’ABI x86.
+                                                            è il modo in cui si passa in kernel mode */
+0x80002ce <__execve+18>: int    $0x80                    // invocazione syscall
+...                                                      // istruzioni al ritorno che non ci interessano
 End of assembler dump.
 ```
 
+Quindi quello che vogliamo è:
+1. avere una stringa "/bin/sh" da qualche parte in memoria, e una word NULL all'indirizzo subito successivo (name[0] e name[1])
+2. avere l'indirizzo di tale stringa (l'indirizzo di NULL tanto è quello immediatamente successivo)
+3. copiare 11 ($0xb) in EAX (come in <__execve+4>)
+4. copiare l'indirizzo dell'indirizzo di tale stringa in EBX (come in <__execve+9>)
+5. copiare l'indirizzo di tale stringa in ECX (come in <__execve+12>)
+6. copiare l'indirizzo della word NULL (immediatamente successiva) in EDX (come in <__execve+15>)
+7. eseguire int $0x80
 
+In estrema sintesi, vogliamo lanciare execve direttamente in Assembly.
+
+Ma dobbiamo considerare anche come ritornare dall'invocazione in maniera pulita.
 
 ### exit
 
