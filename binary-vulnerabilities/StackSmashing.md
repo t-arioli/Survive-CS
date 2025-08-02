@@ -172,9 +172,11 @@ Dump of assembler code for function main:
 0x8000136 <main+6>:     movl   $0x80027b8,0xfffffff8(%ebp)         //copia l'indirizzo di "/bin/sh" ($0x80027b8) in name[0]
 0x800013d <main+13>:    movl   $0x0,0xfffffffc(%ebp)               //copia NULL in name[1]
 0x8000144 <main+20>:    pushl  $0x0                                // push sullo stack terzo parametro (NULL)
-0x8000146 <main+22>:    leal   0xfffffff8(%ebp),%eax               // push sullo stack secondo parametro (name): indirizzo di name[0] in %eax
+0x8000146 <main+22>:    leal   0xfffffff8(%ebp),%eax               /* push sullo stack secondo parametro (name):
+                                                                      indirizzo di name[0] in %eax*/
 0x8000149 <main+25>:    pushl  %eax                                // push sullo stack secondo parametro (name)
-0x800014a <main+26>:    movl   0xfffffff8(%ebp),%eax               // push sullo stack primo parametro (name[0]): contenuto di name[0] in %eax
+0x800014a <main+26>:    movl   0xfffffff8(%ebp),%eax               /* push sullo stack primo parametro (name[0]):
+                                                                      contenuto di name[0] in %eax*/
 0x800014d <main+29>:    pushl  %eax                                // push sullo stack primo parametro (name[0])
 0x800014e <main+30>:    call   0x80002bc <__execve>                // call
 0x8000153 <main+35>:    addl   $0xc,%esp
