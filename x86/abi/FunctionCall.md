@@ -105,7 +105,7 @@ INDIRIZZI BASSI
 ```
 Lo spazio allocato sullo stack contenente parametri passati a `foo()` (`avar` e `bvar` nel nostro esempio), `eip`, `ebp` e variabili locali allocate da `foo()` è chiamate <b>Activation Record o Frame Stack</b>.
 
-A questo punto il controllo passa effettivamente a `foo()`.
+A questo punto viene effettivamente eseguito il codice di `foo()`.
 ### 4: foo() fa cose
 In base all'ABI, è responsabilità del chiamato salvare i valori precedentemente salvati nei registri **callee-saved**: al termine dell'esecuzione dovrà poi ripristinarli in modo che ritornino come erano per il chiamante.
 
