@@ -76,7 +76,9 @@ Prima di passare il controllo a `foo()`, dobbiamo assicurarci che, una volta com
 da poterci ritornare al momento della `return`.
 Bisogna quindi salvare l'attuale valore di `ebp`, che indica il confine tra stack del chiamante e stack del chiamato. 
 
-Una volta fatto, definiamo l'attuale `esp` come il nuovo `ebp` per `foo()` (è come se rendessimo lo stack trasparente a tutto quello allocato fin'ora). Questa parte è fatta dal chiamato in base a **_cdecl**.
+Una volta fatto, definiamo l'attuale `esp` come il nuovo `ebp` per `foo()` (è come se rendessimo lo stack trasparente a tutto quello allocato fin'ora). 
+
+Questa parte è fatta dal chiamato (`foo()`) in base a **_cdecl** 
 ```
   pushl %ebp      # push del "vecchio" ebp sullo stack
   mov %esp, %ebp   # carica il valore di esp come nuovo ebp
