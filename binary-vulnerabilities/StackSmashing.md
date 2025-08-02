@@ -54,20 +54,97 @@ Il contenuto delle words già presenti sullo stack è stato sovrascritto!
 
 Nella sezione [**ABI**](/x86/x86_ABI.md) abbiamo visto che la poszione delle variabili sullo stack durante una [chiamata di funzione](/x86/abi/FunctionCall.md) è definita ed è sempre quella: **cosa succederebbe allora se sovrascrivessimo lo stack fino a modificare il valore di EIP?**
 
-## Fase 1: buffer overflow
+## Fase 1: buffer overflow (come sovrascriviamo)
 > [Rivedi la struttura dei file ELF](/x86/abi/ELFs.md#struttura)
 
 Definiamo **buffer overflow** quanto descritto sopra: il contenuto da inserire nel buffer "straborda" dallo spazio allocato. Questo comporta la sovracsrittura di valori precedentemente allocati. Se il contenuto è talmente lungo da raggiungere EIP salvato abbiamo, al rientro dalla funzione (che può anche essere il `main`, in quanto è invocato da `_start`), una classica **Segmentation fault**, in quanto il "nuovo" indirizzo presente in EIP non è la next instruction di `_start` ma un valore causale (che può appartenere ad altre aree di memoria o essere addirittura fuori dallo spazio di indirizzi virtuali).
 
 > _start è il vero punto d’ingresso del programma a runtime, e (tra le altre cose) invoca main. È definito nella libreria **libc** fornita dal Linker.
 
+Proviamo a modificare in maniera consapevole EIP. Ad esempio:
+```
+void function(int a, int b, int c) {
+        char buffer1[5];
+        char buffer2[10];
+        int *ret;
 
+        ret = (int *)(buffer1 + OFFSET);   //qui ora c'è $EIP del callee (main)
+        (*ret) += 8;                       //incremento di 4 word (2 istruzioni), 4 word = 4*16 bit = 2*32 bit
+}
 
+void main(){
+        int x;
 
+        x = 0;
+        function(1,2,3);
+        x = 1;                             //istruzione da saltare, EIP originale
+        printf("%d\n", x);                 //nuovo EIP
+}
+
+```
+> [Rivedi come compilare](/Assumptions.md#Compilazione)
+
+> [Rivedi come usare il debugger](/x86/Debugger.md)
+
+_Domanda 1_: perché per saltare **1 istruzione C** dovremmo incrementare EIP di **2 istruzioni**? La risposta è che bisogna pensare in Assembly. Disassemblando il main vediamo:
+```
+pwndbg> disass main
+Dump of assembler code for function main:
+   0x0804918f <+0>:     push   ebp
+   0x08049190 <+1>:     mov    ebp,esp
+   0x08049192 <+3>:     push   ebx
+   0x08049193 <+4>:     sub    esp,0x4
+   0x08049196 <+7>:     call   0x80490a0 <__x86.get_pc_thunk.bx>
+   0x0804919b <+12>:    add    ebx,0x2e59
+   0x080491a1 <+18>:    mov    DWORD PTR [ebp-0x8],0x0
+   0x080491a8 <+25>:    push   0x3
+   0x080491aa <+27>:    push   0x2
+   0x080491ac <+29>:    push   0x1
+   0x080491ae <+31>:    call   0x8049166 <function>                        //ritorno dalla funzione
+   0x080491b3 <+36>:    add    esp,0xc                                     //ISTRUZIONE DA SALTARE
+   0x080491b6 <+39>:    mov    DWORD PTR [ebp-0x8],0x1                     //ISTRUZIONE DA SALTARE
+   0x080491bd <+46>:    push   DWORD PTR [ebp-0x8]
+   0x080491c0 <+49>:    lea    eax,[ebx-0x1fec]
+   0x080491c6 <+55>:    push   eax
+   0x080491c7 <+56>:    call   0x8049040 <printf@plt>
+   0x080491cc <+61>:    add    esp,0x8
+   0x080491cf <+64>:    nop
+   0x080491d0 <+65>:    mov    ebx,DWORD PTR [ebp-0x4]
+   0x080491d3 <+68>:    leave
+   0x080491d4 <+69>:    ret
+End of assembler dump.
+```
+
+> **Nota bene**: questo codice assembly l'ho generato sulla VM del corso. Nel paper di aleph1 lui fa solo +8, ma anche facendo +10 si salta dalla <main+36> (eip originale) alla <main+46> (che va eseguita). Nel caso di +8 comunque non viene eseguita <main+39>.
+
+_Domanda 2_: di quale OFFSET dobbiamo incrementare `*ret`? In `*ret` abbiamo caricato il valore del puntatore buffer1 (la "cima" dell'array)
+- 5 word = 8 byte allocati (4 byte per le prime 4 celle, 4 per la quinta),
+- poi abbiamo EBP salvato (altri 4 byte)
+- e poi EIP
+in teoria **+12**. Verifichiamo:
+```
+ pwndbg> p/x $ebp                           //di fatto, ebp del chiamato contiene l'indirizzo dove è contenuto ebp del chiamante
+       $1 = 0xffffd23c
+ pwndbg> p/x $ebp + 0x04                    //indirizzo di eip salvato (non accessibile direttamente)
+       $2 = 0xffffd240
+ pwndbg> p/x &buffer1 
+       $3 = 0xffffd233
+ pwndbg> p/x 0xffffd240 - 0xffffd233
+       $4 = 0xd                             //12!
+```
+
+Se compiliamo e eseguiamo, vediamo:
+```
+$ ./example.out
+0
+```
+Ha saltato `x = 1;` !
+
+## Fase 2: shellcode (cosa inseriamo)
 
 
 
 ---
 Fonti:
 
-http://phrack.org/issues/49/14.html#article
+["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article)
