@@ -69,7 +69,7 @@ void function(int a, int b, int c) {
         int *ret;
 
         ret = (int *)(buffer1 + OFFSET);   //qui ora c'è $EIP del callee (main)
-        (*ret) += 8;                       //incremento di 4 word (2 istruzioni), 4 word = 4*16 bit = 2*32 bit
+        (*ret) += 10;                       //incremento di 4 word (2 istruzioni), 4 word = 4*16 bit = 2*32 bit
 }
 
 void main(){
@@ -115,7 +115,9 @@ Dump of assembler code for function main:
 End of assembler dump.
 ```
 
-> **Nota bene**: questo codice assembly l'ho generato sulla VM del corso. Nel paper di aleph1 lui fa solo +8, ma anche facendo +10 si salta dalla <main+36> (eip originale) alla <main+46> (che va eseguita). Nel caso di +8 comunque non viene eseguita <main+39>.
+> **Nota bene**: questo codice assembly l'ho generato sulla VM del corso. Nel [paper di aleph01](http://phrack.org/issues/49/14.html#article) lui fa solo +8, ma in questo caso il valore corretto è +10 perché bisogna saltare dalla <main+36> (eip originale) alla <main+46> (che va eseguita).
+
+> **Nota bene**: il fatto che le istruzioni non abbiano mai esattamente 4 byte di distanza ma dipenda da istruzione ad istruzione è conseguenza del fatto che la memoria centrale è indirizzata al byte (non al "quadribyte").
 
 _Domanda 2_: di quale OFFSET dobbiamo incrementare `*ret`? In `*ret` abbiamo caricato il valore del puntatore buffer1 (la "cima" dell'array)
 - 5 word = 8 byte allocati (4 byte per le prime 4 celle, 4 per la quinta),
@@ -160,7 +162,7 @@ void main() {
 
 }
 ```
->**Nota bene**: di seguito metterò il sorgente direttamente dal paper di aleph01. Compilando il codice sopra otterremmo un codice assembly leggermente diverso a causa delle differenze delle versioni di gcc (e non a causa delle modalità definite, che sono identiche! 32 bit, no PIE, no ASLR, ...).
+>**Nota bene**: di seguito metterò il sorgente direttamente dal [paper di aleph01](http://phrack.org/issues/49/14.html#article). Compilando il codice sopra otterremmo un codice assembly leggermente diverso a causa delle differenze delle versioni di gcc (e non a causa delle modalità definite, che sono identiche! 32 bit, no PIE, no ASLR, ...).
 > In fondo a noi interessa studiare come viene tradotto in modo da scrivere un codice **direttamente** in Assembly che replichi lo stesso comportamento. Questo verrà eseguito comunque su qualsiasi hardware costruito su piattaforma x86 che implementi la stessa ABI
 
 ```
@@ -209,13 +211,13 @@ End of assembler dump.
 ```
 
 Quindi quello che vogliamo è:
-1. avere una stringa "/bin/sh" da qualche parte in memoria, e una word NULL all'indirizzo subito successivo (name[0] e name[1])
+1. avere una stringa `"/bin/sh"` da qualche parte in memoria, e una word NULL all'indirizzo subito successivo (name[0] e name[1])
 2. avere l'indirizzo di tale stringa (l'indirizzo di NULL tanto è quello immediatamente successivo)
-3. copiare 11 ($0xb) in EAX (come in <__execve+4>)
-4. copiare l'indirizzo dell'indirizzo di tale stringa in EBX (come in <__execve+9>)
-5. copiare l'indirizzo di tale stringa in ECX (come in <__execve+12>)
-6. copiare l'indirizzo della word NULL (immediatamente successiva) in EDX (come in <__execve+15>)
-7. eseguire int $0x80
+3. copiare 11 ($0xb) in EAX (come in `<__execve+4>`)
+4. copiare l'indirizzo dell'indirizzo di tale stringa in EBX (come in `<__execve+9>`)
+5. copiare l'indirizzo di tale stringa in ECX (come in `<__execve+12>`)
+6. copiare l'indirizzo della word NULL (immediatamente successiva) in EDX (come in `<__execve+15>`)
+7. eseguire `int $0x80`
 
 In estrema sintesi, vogliamo lanciare execve direttamente in Assembly.
 
@@ -232,5 +234,5 @@ Ma dobbiamo considerare anche come ritornare dall'invocazione in maniera pulita.
 ---
 Fonti:
 
-- ["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article)
+- ["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article) di aleph01
 - Slides e lezioni dal corso
