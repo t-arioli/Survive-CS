@@ -598,6 +598,7 @@ INDIRIZZI BASSI
 > **Punti di debolezza**: è fattibile solo in locale, la memoria deve essere eseguibile e $EGG potrebbe essere rimossa durante l'esecuzione.
 
 ## Metodo alternativo 2: ret2libc (Return to libc)
+L'idea è di sovrascrivere in EIP l'indirizzo di `system()` e preparare sopra l'invocazione di essa lo stack come se fosse una chiamata "pulita": l'indirizzo di `exit()` come EIP salvato simulato e l'indirizzo degli argomenti da passare (`/bin/sh`). Graficamente:
 ```
 INDIRIZZI ALTI                | INDIRIZZI ALTI                |
                               |                               |
@@ -606,7 +607,7 @@ INDIRIZZI ALTI                | INDIRIZZI ALTI                |
 |----------------------|      | |----------------------|   |  | 
 |         arg          |      | |     *exit()          |   |  |  - EIP               
 |----------------------|      | |----------------------|   |  |
-|         EIP          |      | |     *system()        |   |  |  qui viene invocata system() e si trova gia lo stack pronto               
+|         EIP          |      | |     *system()        |   |  |  qui viene invocata system() e si trova gia lo stack pronto
 |----------------------|      | |----------------------|   |  |                 
 |         EBP          |      | |   (non ci interessa) |   |  |                 
 |----------------------|      | |----------------------|   |  |              
@@ -618,9 +619,9 @@ INDIRIZZI ALTI                | INDIRIZZI ALTI                |
 INDIRIZZI BASSI               | INDIRIZZI BASSI               |
 ```
 
-> **Punti di forza**: 
+> **Punti di forza**: fattibile sia in remote che in locale, non serve rendere eseguibile la memoria
 > 
-> **Punti di debolezza**: 
+> **Punti di debolezza**: bisogna preparare bene lo stack
 
 ## Mitigazioni
 
