@@ -16,6 +16,8 @@
 > [Chiamata di funzione _cdecl](/x86/abi/FunctionCall.md)
 >
 > [Debugging](/x86/Debugging.md)
+>
+> [Stack smashing](../StackSmashing.md)
 
 ## Difese a livello di codice sorgente
 - Usare funzioni sicure della standard library: `strncpy`, `strncat`...
