@@ -597,13 +597,36 @@ INDIRIZZI BASSI
 > 
 > **Punti di debolezza**: è fattibile solo in locale, la memoria deve essere eseguibile e $EGG potrebbe essere rimossa durante l'esecuzione.
 
-## Metodo alternativo 2: return to libc
+## Metodo alternativo 2: ret2libc (Return to libc)
+```
+INDIRIZZI ALTI                | INDIRIZZI ALTI                |
+                              |                               |
+|----------------------|      | |----------------------|      | system() PROLOGUE:
+|           arg        |      | |     *"/bin/sh"       |---|  |  - ARGS                          
+|----------------------|      | |----------------------|   |  | 
+|         arg          |      | |     *exit()          |   |  |  - EIP               
+|----------------------|      | |----------------------|   |  |
+|         EIP          |      | |     *system()        |   |  |  qui viene invocata system() e si trova gia lo stack pronto               
+|----------------------|      | |----------------------|   |  |                 
+|         EBP          |      | |   (non ci interessa) |   |  |                 
+|----------------------|      | |----------------------|   |  |              
+|     buffer           |      | |         "/bin/sh"    |   |  |                 
+|----------------------|      | |----------------------| <-|  |  
+|     buffer           |      | |         AAAA         |      |                
+|----------------------|      | |----------------------|      |
+                              |                               |
+INDIRIZZI BASSI               | INDIRIZZI BASSI               |
+```
+
+> **Punti di forza**: 
+> 
+> **Punti di debolezza**: 
 
 ## Mitigazioni
-
 
 ---
 Fonti:
 
-- ["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article) di aleph01
+- ["Smashing the stack for fun and profit"](http://phrack.org/issues/49/14.html#article) di aleph1
 - Slides e lezioni dal corso
+- ["Return-to-libc / ret2libc"](https://www.ired.team/offensive-security/code-injection-process-injection/binary-exploitation/return-to-libc-ret2libc)
