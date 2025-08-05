@@ -1,4 +1,4 @@
-# Mitigazioni 
+# Difese contro i buffer overflow 
 
 | Parte della sezione su Stack smashing |
 |------------------------------|
@@ -16,4 +16,16 @@
 > [Chiamata di funzione _cdecl](/x86/abi/FunctionCall.md)
 >
 > [Debugging](/x86/Debugging.md)
+
+## Difese a livello di codice sorgente
+- Usare funzioni sicure della standard library: `strncpy`, `strncat`...
+- Usare funzioni sicure BSD: `strlcpy`, `strlcat`...
+- Usare linguaggi con gestione della memoria dinamica: Java, ...
+
+## Difese a livello di compilatore
+- Usare warnings
+- Abilitare riordino causale delle variabili sullo stack: `-fstack-protector`
+- 
+
+## Difese a livello di sistema operativo
 
