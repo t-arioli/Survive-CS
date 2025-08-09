@@ -1,4 +1,5 @@
 # Survive CS
+I miei appunti per sopravvivere all'esame di Computer Security.
 1. [Introduzione](./IntroductionToCS.md)
 2. [Public Key Infrastructure](./pki/README.md)
 3. [Architettura x86](./x86/README.md)
