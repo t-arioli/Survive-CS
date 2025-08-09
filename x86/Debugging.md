@@ -46,6 +46,8 @@ strace / ltrace
 
 ## PwnDBG
 
+## dmesg
+
 ---
 Fonti:
 
