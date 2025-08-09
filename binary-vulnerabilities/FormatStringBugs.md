@@ -352,7 +352,7 @@ Se lancio `$ ./vuln "$(perl -e 'print "%1000c\xCC\xF6\xFF\xBF\01%150\$n"')"` que
 ---
 Fonti:
 - Slides e lezioni del corso
-- url stack
+- [La mia figuraccia su StackOverflow](https://stackoverflow.com/questions/79729278/trying-to-exploit-the-stack-content-with-a-format-string-but-i-cant-understand/79729904?noredirect=1#comment140654303_79729904)
 
 
 
