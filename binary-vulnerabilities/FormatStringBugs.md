@@ -246,7 +246,7 @@ $ ./vuln "$(perl -e 'print "AAAA%1\$n" ')"
 > // In Linux, quando scrivi $comando1 "argomento `comando2`" è come se stessi scrivendo
 > // $comando1 "argomento output comando2"
 > ```
-> il comando sopra NON GENERA raw bytes, bensì caratteri Unicode che vengono interpretati, di conseguenza cambiando il valore dell'indirizzo. Facciamo che usiamo perl, che stampa bytes
+> il comando sopra NON GENERA raw bytes, bensì caratteri Unicode che vengono interpretati, di conseguenza cambia il valore dell'indirizzo. Facciamo che usiamo perl, che stampa bytes
 > grezzi esattamente come li abbiamo definiti.
 
 Quindi, per stampare lo specifico **indirizzo target 0xBFFFFF6CC** (ad esempio):
@@ -318,7 +318,7 @@ error 6 in libc.so.6[f7d97000+187000] likely on CPU 1 (core 1, socket 0)
 è stata tentata un'operazione di upload all'indirizzo target!
 > **Nota bene**: error 6 nei log di dmesg significa PROT_WRITE su una pagina senza permesso di scrittura.
 
-Nelle slides del corso viene proposto anche un altro exploit
+> Nelle slides del corso viene proposto anche un altro exploit
 > ### bla bla guarda stackoverflow
 
 ### Domanda 3: con %n possiamo scrivere solo il numero di caratteri che abbiamo stampato fin'ora. Come possiamo quindi stampare un numero arbitrario a nostra scelta?
@@ -349,6 +349,10 @@ Se lancio `$ ./vuln "$(perl -e 'print "%1000c\xCC\xF6\xFF\xBF\01%150\$n"')"` que
 ## Contromisure
 ## Conclusioni
 
+---
+Fonti:
+- Slides e lezioni del corso
+- url stack
 
 
 
