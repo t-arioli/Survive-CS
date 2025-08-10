@@ -116,7 +116,7 @@ Traccia e mostra tutte le chiamate di sistema (syscall) effettuate da un program
 ## LTrace
 Traccia le chiamate a funzioni di libreria (libc e altre) eseguite da un programma durante l’esecuzione.
 
-## dmesg
+## DMesg
 Mostra i messaggi del kernel Linux, utili per vedere errori hardware, crash, o messaggi di sistema rilevanti durante il debugging.
 
 ---
