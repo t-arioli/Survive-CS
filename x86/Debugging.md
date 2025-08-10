@@ -11,8 +11,11 @@
 
 ## ObjDump
 `objdump` è il comando che permette di analizzare il contenuto dei file binari ELF, visualizzarne le sezioni e disassemblarli.
+
 Descrizione completa: `$ man objdump`
+
 Sintassi: `$ objdump --options BINARY`
+
 Opzioni:
 - `-x` tutti gli headers.
 - `-d` disassembla il binario e mostra l'assembly delle varie sezioni.
@@ -20,8 +23,11 @@ Opzioni:
 
 ## ReadELF
 Mostra informazioni sulle strutture ELF di un file binario.
+
 Descrizione completa: `$ man readelf`
+
 Sintassi: `$ readelf --options BINARY`
+
 Opzioni:
 - `-h`: mostra ELF header.
 - `-l`: mostra i program headers.
@@ -29,12 +35,16 @@ Opzioni:
 
 ## GDB
 Debugger di GNU. 
+
 Descrizione completa: `$ man gdb`
+
 Sintassi: `gdb --options BINARY`
+
 Comandi del debugger:
 - `gdb> run`: esegue il programma binario caricato con il lancio del programma. per run con parametri: `run argv1 argv2`.
 - `gdb> start`: avvia il programma ma si ferma alla prima istruzione
 - `gdb> break TARGET` (o `br` o `b`): imposta un breakpoint. TARGET può essere il nome di una funzione, il numero di linea dell'intero eseguibile, la coppia <funzione+numero_riga_di_quella_f>, *indirizzo
+- `gdb> watch EXPR` (o `w`): Imposta un watchpoint che ferma l’esecuzione quando il valore di EXPR viene modificato (write).
 - `gdb> ni` (o `next` o `nexti` o `n`) / `next 4` : avanzi di un'istruzione assembly (o quante ne vuoi, ad esempio 4). Non entra in altre funzioni.
 - `gdb> si` (o `stepi` o `step` o `s`): esegue la successiva istruzione entrando dentro la funzione chiamata. 
 - `gdb> finish`: esegue il resto della funzione corrente e si ferma al ritorno, tornando al chiamante.
@@ -80,6 +90,7 @@ Comandi del debugger:
   - Cast di tipi (es. (int)f)
 - `gdb> disassemble FUNZIONE/INDIRIZZO` (o `disass`):  mostra il codice assembly
 - `gdb> catch syscall`: Imposta un breakpoint che si attiva quando viene eseguita una syscall.
+- `gdb> search PATTERN`: Cerca nel programma in memoria la sequenza di byte o stringa PATTERN specificata.
   
 Opzioni:
 - `-tui`: text user interface
@@ -91,17 +102,26 @@ File ~/.gdbinit: script di configurazione che GDB legge all’avvio, permette la
 - set disassembly-flavor intel: sintassi intel
 
 ## PwnDBG
- plugin di GDB che migliora il debugging di programmi binari, aggiungendo comandi e visualizzazioni avanzate specifiche per il reverse engineering e l’analisi di exploit.
+Plugin di GDB che migliora il debugging di programmi binari, aggiungendo comandi e visualizzazioni avanzate specifiche per il reverse engineering e l’analisi di exploit.
 
+Installazione: [qui](https://pwndbg.re/pwndbg/latest/setup/)
 
+Comandi:
+- `pwndbg> vmmap`:  mostra la mappa delle regioni di memoria del processo debugged, inclusi indirizzi, permessi e nomi delle sezioni.
+- `pwndbg> stack`: mostra una visualizzazione dettagliata dello stack corrente, con valori, indirizzi e possibili simboli associati.
+
+## STrace
+Traccia e mostra tutte le chiamate di sistema (syscall) effettuate da un programma durante la sua esecuzione.
+
+## LTrace
+Traccia le chiamate a funzioni di libreria (libc e altre) eseguite da un programma durante l’esecuzione.
 
 ## dmesg
+Mostra i messaggi del kernel Linux, utili per vedere errori hardware, crash, o messaggi di sistema rilevanti durante il debugging.
 
 ---
 Fonti:
-
-https://man7.org/linux/man-pages/man1/objdump.1.html
-
-http://www.gnu.org/software/gdb/
-
-https://github.com/pwndbg/pwndbg
+- [GDB](http://www.gnu.org/software/gdb/)
+- [PwnDBG](https://github.com/pwndbg/pwndbg)
+- Slides e lezioni dal corso
+- [Manuale di Linux](https://man7.org/linux/man-pages/)
