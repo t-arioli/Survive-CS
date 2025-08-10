@@ -580,7 +580,15 @@ Esatto, quindi la soluzione è semplicemente scambiare la posizione degli indiri
 Si usa il termine **swap** (e si fa appunto in tutti i casi in cui 0xMSB < 0xLSB).
 
 ## Contromisure
+- di base le [stesse viste anche per i buffer overflows](./stack-smashing/Mitigations.md) (stiamo comunque parlando di proteggere la memoria).
+- Warnings in fase di compilazione.
+- versioni recenti di libc che contano gli argomenti passati e verificano che ci sia lo stesso numero di segnaposto.
+  
 ## Conclusioni
+A livello concettuale, questi bugs non sono specifici di alcune funzioni di stampa ma sono una conseguenza intrinseca di queste. Questo perché le funzioni i seguenti fattori per definizione:
+- sono **funzioni variadiche**, cioè ricevono un numero variabile di parametri, e questi sono risolti a runtime, non in fase di compilazione.
+- il meccanismo dei segnaposti, per definizione, permetta sia la lettura ma soprattutto **la scrittura in posizione arbitrarie**
+- sono controllabili in **user mode**, e in tae modalità si definiscono le format strings che possono esprimere contatori, scritture condizionali dove si preferisce, letture e operazioni aritmetiche: **le funzioni di stampa hanno comportamento Turing completo**
 
 ---
 Fonti:
