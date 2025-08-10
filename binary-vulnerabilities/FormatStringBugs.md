@@ -193,37 +193,35 @@ L'idea non è a caso: con `%n` è stata tentata la scrittura di un valore (il nu
 Come exploitare questo comportamento?
 1. mettere sullo stack l'indirizzo della cella target da modificare
 2. usare `%x` e `%N\$x` per trovare **dove si trova** questo indirizzo
-3. data N la posizione (dell'indirizzo) trovata al punto 2, usare `%N\$n` per caricare un valore nella cella target (mi spiego meglio: sai che l'indirizzo target è ad una certa posizione N, usando `\n` vai a caricare il count di tutto quello che hai stampato all'interno proprio di quell'indirizzo). 
-Ok, spiegato così so già che tra 5 minuti me lo dimentico, serve uno schema. Torniamo qua:
-```
-INDIRIZZI ALTI
+3. data N la posizione (dell'indirizzo) trovata al punto 2, usare `%N\$n` per caricare un valore nella cella target (mi spiego meglio: sai che l'indirizzo target è ad una certa posizione N, usando `\n` vai a caricare il count di tutto quello che hai stampato all'interno proprio di quell'indirizzo).
+   Ok, spiegato così so già che tra 5 minuti me lo dimentico, serve uno schema. Torniamo qua:
+   ```
+        INDIRIZZI ALTI
+        
+                |----------------------| 
+                |        %x%x%x%x      | 
+                |----------------------| 
+                |          AAAA        | numero N               
+        |------>|----------------------| 
+        |       |          robaN-1     | %x, numero N-1     
+        |       |----------------------|         
+        |       |          ...         |         
+        |       |----------------------|         
+        |       |          roba2       | %x, numero 2      
+        |       |----------------------|         
+        |       |          roba1       | %x, numero 1    
+        |       |----------------------|         
+        --------| *"AAAA %x %x ... %x" |             
+                |----------------------|
 
-        |----------------------| 
-        |        %x%x%x%x      | 
-        |----------------------| 
-        |          AAAA        | numero N               
-|------>|----------------------| 
-|       |          robaN-1     | %x, numero N-1     
-|       |----------------------|         
-|       |          ...         |         
-|       |----------------------|         
-|       |          roba2       | %x, numero 2      
-|       |----------------------|         
-|       |          roba1       | %x, numero 1    
-|       |----------------------|         
---------| *"AAAA %x %x ... %x" |             
-        |----------------------|
-
-INDIRIZZI BASSI
-```
-Se lancio il comando `$ ./vuln "AAAA %3\$x"` stampo roba1, se lancio `$ ./vuln "AAAA %2\$x"` stampo roba2, se lancio `$ ./vuln "AAAA %N-1\$x"` stampo robaN-1 (ricorda che funziona uguale anche senza AAAA, cioè AAAA serve solo come flag, e ovviamente essendo parte della format string che usiamo per stampare i valori esadecimali viene stampata anche AAAA).
-
-Ora arriviamo a `$ ./vuln "AAAA %N\$x"`, che stampa AAAA (sperando sia allineata, altrimenti basta aggiungere qualche altro carattere, esempio "AAAA00 %N+1\$x" in modo che le quattro AAAA vengano "spinte" piu in alto sullo stack ma siano esattamente allineate secondo il giusto offset).
-> Ricorda: lo stack, come tutta la memoria, è indirizzata al byte, ma noi stiamo interpretando questi come indirizzi di registri da 4 byte: è il modo in cui la stiamo usando noi.
-> 
-> Inoltre, ricorda che x86 è Little Endian
-
-Trovato N, se lanciamo `$ ./vuln "AAAA %N\$n"` non stiamo piu stampando con `\x`, ma stiamo prendendo AAAA come fosse un indirizzo di memoria e andiamo a mettere dentro esso il numero di caratteri stampanti dalla funzione printf. Immagina ora che AAAA sia un indirizzo di memoria valido: stiamo caricando direttamente in 0x41414141 (AAAA) un valore!
+        INDIRIZZI BASSI
+    ```
+   Se lancio il comando `$ ./vuln "AAAA %3\$x"` stampo roba1, se lancio `$ ./vuln "AAAA %2\$x"` stampo roba2, se lancio `$ ./vuln "AAAA %N-1\$x"` stampo robaN-1 (ricorda che funziona uguale anche senza AAAA, cioè AAAA serve solo come flag, e ovviamente essendo parte della format string che usiamo per stampare i valori esadecimali viene stampata anche AAAA).
+   Ora arriviamo a `$ ./vuln "AAAA %N\$x"`, che stampa AAAA (sperando sia allineata, altrimenti basta aggiungere qualche altro carattere, esempio "AAAA00 %N+1\$x" in modo che le quattro AAAA vengano "spinte" piu in alto sullo stack ma siano esattamente allineate secondo il giusto offset).
+   > Ricorda: lo stack, come tutta la memoria, è indirizzata al byte, ma noi stiamo interpretando questi come indirizzi di registri da 4 byte: è il modo in cui la stiamo usando noi.
+   >
+   > Inoltre, ricorda che x86 è Little Endian
+4. Trovato N, se lanciamo `$ ./vuln "AAAA %N\$n"` non stiamo piu stampando con `\x`, ma stiamo prendendo AAAA come fosse un indirizzo di memoria e andiamo a mettere dentro esso il numero di caratteri stampanti dalla funzione printf. Immagina ora che AAAA sia un indirizzo di memoria valido: stiamo caricando direttamente in 0x41414141 (AAAA) un valore!
 
 ### Domanda 1: in pratica, come scrivere un indirizzo sullo stack usando solo una format string? Fin'ora l'unica cosa che abbiamo scritto è AAAA
 Per facilitarci, useremo ~Python~ Perl per generare caratteri non printabili:
@@ -318,10 +316,137 @@ error 6 in libc.so.6[f7d97000+187000] likely on CPU 1 (core 1, socket 0)
 è stata tentata un'operazione di upload all'indirizzo target!
 > **Nota bene**: error 6 nei log di dmesg significa PROT_WRITE su una pagina senza permesso di scrittura.
 
-> Nelle slides del corso viene proposto anche un altro exploit
-> ### bla bla guarda stackoverflow
+### Domanda 3: ok, ma questo metodo è davvero scomodo. Non posso posizionare target dove voglio così che sono più comodo nel recuperarlo?
+Torniamo a considerare la funzione `snprintf` descritta in precedenza, e consideriamo il seguente codice:
+```
+//vuln3.c
+#include <stdio.h> 
 
-### Domanda 3: con %n possiamo scrivere solo il numero di caratteri che abbiamo stampato fin'ora. Come possiamo quindi stampare un numero arbitrario a nostra scelta?
+void test(char *arg) {
+
+        char buf[256];
+        snprintf(buf, 250, arg);
+        printf("buffer: %s\n", buf);
+
+}
+
+int main (int argc, char* argv[]) {
+
+        test(argv[1]);
+        return 0;
+
+}
+
+```
+Cosa fa: 
+1. riceve la format string come argomento (quindi la format string sarà sempre all'interno di argv[1])
+2. (chiamata `test` e passa *arg == *"format string", viene allocato buf)
+3. `snprintf` stampa dentro buffer. Quindi prima che venga eseguita, la situazione sullo stack è quella nota:
+   ```
+        INDIRIZZI ALTI
+        
+                |----------------------| 
+                |        %x%x%x%x      | 
+                |----------------------| 
+                |          AAAA        | numero N               
+        |------>|----------------------| 
+        |       |          robaN-1     | %x, numero N-1     
+        |       |----------------------|         
+        |       |          ...         |         
+        |       |----------------------|         
+        |       |          buf[4-7]    | %x, numero 2      
+        |       |----------------------|         
+        |       |          buf[0-3]    | %x, numero 1    
+        |       |----------------------|         
+        --------| *"AAAA %x %x ... %x" |             
+                |----------------------|
+                |         250          |
+                |----------------------|
+                |         *buf         |
+                |----------------------| 
+        
+        INDIRIZZI BASSI
+    ```
+4. per come è definita la format string, dovrebbero esserci degli args che però non sono stati forniti a `snprintf`. Quindi `snprintf` inizia a stampare "AAAA" dentro buffer e poi stampa (a causa dei vari `%x`) tutto quello che trova _sopra_, sullo stack:
+   ```
+        INDIRIZZI ALTI
+        
+                |----------------------| 
+                |        %x%x%x%x      | 
+                |----------------------| 
+                |          AAAA        | numero N               
+        |------>|----------------------| 
+        |       |          robaN-1     | %x, numero N-1     
+        |       |----------------------|         
+        |       |          ...         |         
+        |       |----------------------|         
+        |       |       0 o altra roba |  buf[4-7]  e %x, numero 2      
+        |       |----------------------|         
+        |       |         AAAA         |  buf[0-3]  e %x, numero 1    
+        |       |----------------------|         
+        --------| *"AAAA %x %x ... %x" |             
+                |----------------------|
+                |         250          |
+                |----------------------|
+                |         *buf         |
+                |----------------------| 
+        
+        INDIRIZZI BASSI
+   ```
+   quindi il risultato è che abbiamo scritto AAAA nel buffer (che è allocato apppena sopra il puntatore *arg pushato sullo stack per la chiamata a `snprintf`) e in più stiamo subito rileggendo AAAA stesso usando i segnaposto `%x`!
+5. trovo il punto sopra molto rognoso, quindi facciamo che metto qui _come si dovrebbe comportare_ la chiamata a `snprintf`: se fosse l'usuale `snprintf(buf, 250, "AAAA %x %x", arg_a, arg_b);` lo stack sarebbe cosìç
+    ```
+        INDIRIZZI ALTI
+        
+                |----------------------| 
+                |        %x%x...       | 
+                |----------------------| 
+                |          AAAA        |               
+        |------>|----------------------|
+        |       |         ...          |
+        |       |----------------------|  
+        |       |         buf[0-3]     |
+        |       |----------------------|         
+        |       |          buf[0-3]    |         
+        |       |----------------------|         
+        |       |         arg_b        |    
+        |       |----------------------|         
+        |       |         arg_a        |     
+        |       |----------------------|         
+        --------| *"AAAA %x %x"        |             
+                |----------------------|
+                |         250          |
+                |----------------------|
+                |         *buf         |
+                |----------------------| 
+        
+        INDIRIZZI BASSI
+    ```
+    quindi in buf verrebbo scritto AAAA, il valore letto di arg_a come esadecimale e il valore arg_b come esadecimale. Ma nel caso al punto 4, quelle celle non ci sono! quindi la format string fa interpretare AAAA (che già è stato stampato, in quanto comunque stiamo parlando di una print, dentro buf) come primo argomento passato.
+   In estrema sintesi, possiamo dire che `snprintf(buf, 250, "AAAA %x %x %x");` si "autolegge" la prima parte della format string in quanto mentre sta stampando legge il luogo di memoria dove sta stampando!
+
+Ok, uff, ma perché sta roba è utile? Se lancio:
+```
+$ ./vuln3 "AAAA %X %X %X %x"
+buffer: AAAA 41414141 34313420 34313431 34332031
+```
+Eccola lì, comoda all'inizio! quindi ancora se lancio:
+```
+$ ./vuln3 "$(perl -e 'print "\xCC\xF6\xFF\xBF %x %X %x %x "')"
+buffer: ▒▒▒▒ bffff6cc 66666220 63366666 36362063
+```
+ho il mio target 0xBFFFF6CC comodo all'inizio!\
+```
+$ ./vuln3 "$(perl -e 'print "\xCC\xF6\xFF\xBF %5c %1\$x "')"
+buffer: ▒▒▒▒     ▒ bffff6cc
+$ ./vuln3 "$(perl -e 'print "\xCC\xF6\xFF\xBF %5c %1\$n "')"
+Segmentation fault (core dumped)
+$ sudo dmesg
+[ 2636.663668] vuln3[15942]: segfault at bffff6cc ip 00000000f7dd418f sp 00000000ffffc288
+error 6 in libc.so.6[f7d97000+187000] likely on CPU 0 (core 0, socket 0)
+```
+
+### Domanda 4: con %n possiamo scrivere solo il numero di caratteri che abbiamo stampato fin'ora. Come possiamo quindi stampare un numero arbitrario a nostra scelta?
 Useremo il segnaposto `%c` e la _minimum field width_: in pratica con il comando:
 ```
 printf("|%050c|\n", 0x44);
