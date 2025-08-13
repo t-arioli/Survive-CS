@@ -59,7 +59,7 @@ CREATE TABLE results (
 ```
 Tramite la INSERT possiamo alterare i dati: `INSERT INTO results VALUES (NULL, 'user', '30L')--', '18')`, o anche dati multipli: `INSERT INTO results VALUES (NULL, 'user1', '30L'),(NULL, 'user2', '30L') --', '18') `, o ancora fare subqueries salvando il risultato dentro la tabella results in modo da recuperare poi il risultato laddove l'app esponga il contenuto della tabella per motivi applicativi (in questo esempio, l'elenco dei risultati degli esami): `INSERT INTO results VALUES (NULL, 'user1',(SELECT password from USERS where user='admin'))--','18')`.
 
-Quest'ultimo esempio in particolare rientra nella categoria delle blind injenctions.
+Quest'ultimo esempio in particolare rientra nella categoria delle blind injections.
 
 ### Blind injections
 Molte query non restiuiscono un risultato (vedi gli esempi della Login o delle Inserts), quindi un attaccante non è in grado di ottenre direttamente i risultati che cerca (sempre tornando all'esmepio delle Inserts). Con blind injenctions si intendono proprio delle SQL injenctions in cui il risultato non viene fornito, ma dal **comportamento** assunto dall'applicazione si possono dedurre i risultati. Il risultato quindi è dedotto, non estratto.
