@@ -97,7 +97,7 @@ Tutte queste protezioni vengono applicate con il flag GCC `-fstack-protector` us
 - **Stack non eseguibile**: impedire l'esecuzione di istruzioni salvate in indirizzi di memoria dello stack. 
 - **NX Bit**: flag hardware relativo ad una pagina di memoria (e settato da essa nel momento del caricamento in memoria) che specifica se quella sia una pagina eseguibile o no.
   
-Queste protezioni non garantiscano nel caso di attacchi tipo [**ret2libc**](../StackSmashing.md#metodo-alternativo-2-ret2libc-return-to-libc).
+Queste protezioni non garantiscano nel caso di attacchi tipo [**ret2libc**](./StackSmashing.md#metodo-alternativo-2-ret2libc-return-to-libc).
 - **ASLR**: Address Space Layout Randomization, lo spazio di indirizzi dello stack viene randomizzato ad ogni esecuzione.
 
 ---
