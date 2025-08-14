@@ -6,4 +6,4 @@
 2. [Architetture delle reti sicure](./SecureNetworkArchitectures.md)
 
 ---
-[Richiami per ripassare](/recalls/README.md)
+[Richiami per ripassare](/fir-recalls/README.md)
