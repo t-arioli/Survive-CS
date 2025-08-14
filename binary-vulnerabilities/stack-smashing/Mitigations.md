@@ -24,14 +24,77 @@
 > [Stack smashing](../StackSmashing.md)
 
 ## Difese a livello di codice sorgente
+- Uso accorto dei buffer
 - Usare funzioni sicure della standard library: `strncpy`, `strncat`...
 - Usare funzioni sicure BSD: `strlcpy`, `strlcat`...
 - Usare linguaggi con gestione della memoria dinamica: Java, ...
 
 ## Difese a livello di compilatore
-- Usare warnings
-- Abilitare riordino causale delle variabili sullo stack: `-fstack-protector`
-- 
+- Usare warnings al momento della compilazione (es. `gets`, `strcpy` senza limite di lunghezza)
+- **Stack canaries**: nel momento in cui viene creato il **Frame Stack**, subito sotto viene allocato uno spazio detto appunto _Stack Canaries_. Il contenuto è generato in diverse maniere, per esempio randomicamente dal Kernel. Questo spazio è allocato tra l'EBP salvato del chiamante e le variabili locali del chiamato:
+  ```
+  INDIRIZZI ALTI
+  
+  |----------------------| <- ebp (chiamante)
+  |   words gia allocate |                                     
+  |----------------------| <- ebp-0x14 (20B sotto $ebp)
+  |         bvar         |                             
+  |----------------------| <- ebp-0x18 (24B sotto $ebp)
+  |         avar         |                             
+  |----------------------|                             
+  |     eip(chiamante)   |                             
+  |----------------------| <- esp dopo la pop                             
+  |     ebp(chiamante)   |                             
+  |----------------------| <- esp (ebp di foo)               
+  |    stack canaries    |                             
+  |----------------------|
+  |words allocate da foo |                             
+  |----------------------|
+  
+  INDIRIZZI BASSI
+  ```
+  Questo spazio non da nessun contributo alla normale esecuzione ma, se dovessere sovrascritto anche solo in parte, il processo viene killato. Non protegge però da overflows nelle variabili locali (protegge solo il frame stack). Questa soluzione è deriavata dal progetto _StackGuard_, parte del GCC.
+  
+  Tipi di stack canaries:
+  - **Terminator canaries**:
 
+- **Parameter copying**: ricopia i parametri passati al chiamato sotto la parte allocata per le variabili locali, in modo da proteggerli da eventuali overflow delle variabili locali. Deve essere fatto prima del variable reordering.
+- **Variable reordering**: allocare tutti i vettori sullo stack prima delle altre variabili in modo che, in caso di overflow, non sovrascrivano variabili e finiscano nell'eventuale canary.
+  ```
+  INDIRIZZI ALTI
+  
+  |----------------------| <- ebp (chiamante)
+  |   words gia allocate |                                     
+  |----------------------| <- ebp-0x14 (20B sotto $ebp)
+  |         bvar         |                             
+  |----------------------| <- ebp-0x18 (24B sotto $ebp)
+  |         avar         |                             
+  |----------------------|                             
+  |     eip(chiamante)   |                             
+  |----------------------| <- esp dopo la pop                             
+  |     ebp(chiamante)   |                             
+  |----------------------| <- esp (ebp di foo)               
+  |    stack canaries    |                             
+  |----------------------|
+  |      buffers         |                             
+  |----------------------|
+  |altre variabili locali|                             
+  |----------------------|
+  |  copia dei parametri |                             
+  |----------------------|
+  
+  INDIRIZZI BASSI
+  ```
+Tutte queste protezioni vengono applicate con il flag GCC `-fstack-protector` usato nel momento della compilazione. Cambiano le funzioni alle quali vengono applicate: 
+- `-fstack-protector`: solo funzioni con array locali ≥ 8 byte
+- `-fstack-protector-strong`: solo funzioni che usano indirizzi di variabili locali, passano indirizzi, dichiarano array o usano variabili in registro
+- `-fstack-protector-explicit`: solo funzioni con attributo `stack_protect` (marcate esplicitamente in fase di scrittura con `__attribute__((stack_protect))`
+- `-fstack-protector-all`: tutte le funzioni
+  
 ## Difese a livello di sistema operativo
+
+---
+Fonti:
+- Slides e lezioni del corso
+- ["Stack Protection"](https://www.proggen.org/doku.php?id=security:memory-corruption:protection:stack-protection)
 
