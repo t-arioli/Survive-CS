@@ -56,7 +56,9 @@
   Questo spazio non da nessun contributo alla normale esecuzione ma, se dovessere sovrascritto anche solo in parte, il processo viene killato. Non protegge però da overflows nelle variabili locali (protegge solo il frame stack). Questa soluzione è deriavata dal progetto _StackGuard_, parte del GCC.
   
   Tipi di stack canaries:
-  - **Terminator canaries**:
+  - **Terminator canaries**: il canary è composto solo da caratteri EOL (`\0`) che impediscono così che lo stack possa essere copiato come stringa (terminerebbe prima di arrivare alle variabili) + impedisce di sovrascrivere il canary con un nuovo canary e "mascherare" l'avvenuto overflow.
+  - **Random canaries**: valori generati casualmente.
+  - **Random XOR canaries**: valori generai casualmente poi XOR con altri valori specifici (per esempio un return address) in modi che il canary cambi da area ad area ed impedisca di essere "ricopiato" sullo stack durante un buffer overflow per mascherare l'avvenuta modifica dello stack
 
 - **Parameter copying**: ricopia i parametri passati al chiamato sotto la parte allocata per le variabili locali, in modo da proteggerli da eventuali overflow delle variabili locali. Deve essere fatto prima del variable reordering.
 - **Variable reordering**: allocare tutti i vettori sullo stack prima delle altre variabili in modo che, in caso di overflow, non sovrascrivano variabili e finiscano nell'eventuale canary.
@@ -92,6 +94,11 @@ Tutte queste protezioni vengono applicate con il flag GCC `-fstack-protector` us
 - `-fstack-protector-all`: tutte le funzioni
   
 ## Difese a livello di sistema operativo
+- **Stack non eseguibile**: impedire l'esecuzione di istruzioni salvate in indirizzi di memoria dello stack. 
+- **NX Bit**: flag hardware relativo ad una pagina di memoria (e settato da essa nel momento del caricamento in memoria) che specifica se quella sia una pagina eseguibile o no.
+  
+Queste protezioni non garantiscano nel caso di attacchi tipo **ret2libc**.
+- **ASLR**: Address Space Layout Randomization, lo spazio di indirizzi dello stack viene randomizzato ad ogni esecuzione.
 
 ---
 Fonti:
