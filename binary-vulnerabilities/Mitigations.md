@@ -2,11 +2,11 @@
 
 | Parte della sezione su Stack smashing |
 |------------------------------|
-| Questa pagina è un approfondimento della sezione [Stack smashing](../StackSmashing.md). |
+| Questa pagina è un approfondimento della sezione [Stack smashing](./StackSmashing.md). |
 
 | Parte della sezione su Format string bugs |
 |------------------------------|
-| Questa pagina è un approfondimento della sezione [Format string bugs](../FormatStringBugs.md). |
+| Questa pagina è un approfondimento della sezione [Format string bugs](./FormatStringBugs.md). |
 > **Prerequisiti**
 >
 > [Assunzioni del corso](/Assumptions.md)
