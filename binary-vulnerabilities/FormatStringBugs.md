@@ -580,7 +580,7 @@ Esatto, quindi la soluzione è semplicemente scambiare la posizione degli indiri
 Si usa il termine **swap** (e si fa appunto in tutti i casi in cui 0xMSB < 0xLSB).
 
 ## Contromisure
-- di base le [stesse viste anche per i buffer overflows](./stack-smashing/Mitigations.md) (stiamo comunque parlando di proteggere la memoria).
+- di base le [stesse viste anche per i buffer overflows](./Mitigations.md) (stiamo comunque parlando di proteggere la memoria).
 - Warnings in fase di compilazione.
 - versioni recenti di libc che contano gli argomenti passati e verificano che ci sia lo stesso numero di segnaposto.
   
