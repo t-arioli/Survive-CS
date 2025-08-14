@@ -624,7 +624,7 @@ INDIRIZZI BASSI               | INDIRIZZI BASSI               |
 > **Punti di debolezza**: bisogna preparare bene lo stack
 
 ## Mitigazioni
-> [Vedi sezione **"Mitigazioni"**](./stack-smashing/Mitigations.md)
+> [Vedi sezione **"Mitigazioni"**](./Mitigations.md)
 ---
 Fonti:
 
