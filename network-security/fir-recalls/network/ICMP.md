@@ -2,7 +2,7 @@
 | [Torna su](../README.md)|
 |------------------------------|
 
-**ICMP** è un protocollo per inviare informazioni di debug e errori a livello di rete tra host e router. Si usa di base per notificare errori e testare raggiungibilità. Non è parte di IP ma è un protocollo "sopra di esso" nonstante sia sempre e livello 3, quindi i messaggi ICMP vengono incapsulati dentro i datagrammi IPv4. 
+**ICMP** è un protocollo per inviare informazioni di debug e errori a livello di rete tra host e router. Si usa di base per notificare errori e testare raggiungibilità. Non è parte di IP ma è un protocollo "sopra di esso" nonstante sia sempre a livello 3, quindi i messaggi ICMP vengono incapsulati dentro i datagrammi IPv4. 
 
 I messaggi ICMP sono strutturati con un campo Tipo, uno Codice (, un checksum) e come dati la copia dell'header del datagram + i primi 8 byte cui si riferiscono (che ha scatenato l'invio dello stesso). I tipi di messaggi sono:
 - Address Mask request/reply: inviato per ottenre la subnet mask / risposta del router
