@@ -19,5 +19,5 @@ A questo punto A e B si scambiano pacchetti.
 
 ---
 Fonti:
-- Kurose, Ross: "Reti di calcolatori e Internet", cap. 4.3.1 e 4.3.2
+- Kurose, Ross: "Reti di calcolatori e Internet", cap. 3.5.6
 - Slides e lezioni del corso
