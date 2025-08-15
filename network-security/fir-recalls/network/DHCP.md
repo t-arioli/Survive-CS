@@ -12,6 +12,8 @@ Processo di assgenazione IP:
 3. Il cliente sceglierà (se ha ricevuto più DHCP Offer) e risponderà con una **DHCP Request** (in unicast, ora si sa quale è l'indirizzo del server) contenente i parametri di configurazione.
 4. Il server risponde con **DHCP ACK**
 
+5. **DHCP release**: il client rilasca l'IP (raro)
+
 ---
 Fonti:
 - Kurose, Ross: "Reti di calcolatori e Internet", cap. 4.3.3
