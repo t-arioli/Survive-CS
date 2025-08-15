@@ -11,7 +11,7 @@ Non spiegazioni, ma solo appunti veloci e generici per ricordarsi cose passate e
 - IP
 - [Datagrammi IPv4](./network/IPDatagram.md)
 - [Internet Control Message Protocol](./network/ICMP.md)
-- [Dynamic Host Configuration Protocol](.network/DHCP.md)
+- [Dynamic Host Configuration Protocol](./network/DHCP.md)
 
 ## TCP/IP Livello 4: Trasporto
 - TCP
