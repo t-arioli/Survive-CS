@@ -100,11 +100,12 @@ L'attaccante intercetta la DHCP Request e risponde per primo, in modo che il cli
 ### ICMP Redirect Attack
 > Vedi sezione [ICMP](./fir-recalls/network/ICMP.md)
 
-
+L'attaccante prepara un falso pacchetto ICMP Redirect per reindirizzare il traffico su una rotta precisa o addirittura verso un endpoint malevolo. ICMP include solo i primi 8 byte del pacchetto di risposta, quindi l'attaccante deve intercettare un pacchetto dalla vittima (ponendosi in una situazione MITM) per poter creare una ICMP Reply che contenga un vero header.
 
 ---
 Fonti:
 - Slides e lezioni del corso
+- Gollmann: "Computer Security", cap. 17.1 e 17.2
 - Kenney: ["Ping of Death"](https://insecure.org/sploits/ping-o-death.html)
 - Bernstein: ["SYN Cookies"](https://cr.yp.to/syncookies/idea)
 - Rossow: ["Amplification Hell: Abusing Network Protocols for DDoS"](https://www.christian-rossow.de/articles/Amplification_DDoS.php)
