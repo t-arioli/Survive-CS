@@ -85,11 +85,22 @@ L’attaccante si interpone fra due host e vede/modifica il traffico in tempo re
 ### DNS Cache Poisoning Attack (Attacco di Kaminsky)
 > Vedi sezione [DNS](./fir-recalls/application/DNS.md)
 
+1. L'attaccante fa una query ricorsiva al DNS Server locale (non authoritative) chiedendo di risolvere un dominio.
+2. Il DNS Server locale contatta il DNS Authoritative Server
+3. L'attaccante si finge quest'ultimo, spoofando il **DNS Query ID** (il transaction id di ogni DNS Request/Reply), e inietta un IP malevolo nella DNS Cache usando una risposta falsa.
+4. Il record viene salvato e il sito malevolo verrà indirizzato dal dominio iniziale.
 
+La parte complessa è spoofare il DNS Query ID.
 
 ### DHCP Poisoning Attack
+> Vedi sezione [DHCP](./fir-recalls/network/DHCP.md)
+
+L'attaccante intercetta la DHCP Request e risponde per primo, in modo che il client che tenta di connettersi imposti IP, Default Gateway e DNS Server malevoli.
 
 ### ICMP Redirect Attack
+> Vedi sezione [ICMP](./fir-recalls/network/ICMP.md)
+
+
 
 ---
 Fonti:
