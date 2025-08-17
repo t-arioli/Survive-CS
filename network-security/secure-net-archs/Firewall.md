@@ -9,10 +9,15 @@ Un firewall verifica _tutto e solo_ il traffico che passa attraverso esso. È im
 
 Un firewall è semplicemente un applicatore di regole al più alto livello di sicurezza, definite di base come **"deny all, except..."**. Si classificano in base alla loro capacità di ispezionare i pacchetti per poter applicare tali regole.
 
-## Network layer firewalls
-Firewall a livello 3 e 4.
+Si dividono in:
+- **Network layer firewalls**: firewall a livello 3 e 4:
+ - Packet Filters (livello 3)
+ - Stateful Packet Filters (livello 3 e 4)
+- **Application layer firewalls**: firewall a livello 4 e 5:
+  - Circuit Level Firewalls (livello 4 e 5)
+  - Application Proxies (livello 5)
 
-### Packet Filters
+## Packet Filters
 > Vedi sezione [Datagrammi IPv4](../fir-recalls/network/IPDatagram.md)
 
 Processa pacchetto per pacchetto. Estrae l'header IP (e parte dell'header TCP)
@@ -38,19 +43,16 @@ Esempi di comandi del firewall nativo in Linux:
 
 Essendo stateless non permette di distinguere spoofed IPs.
 
-### Stateful Packet Filters (SPF)
+## Stateful Packet Filters (SPF)
 Come sopra + tiene traccia della connessione TCP e a che punto si trova. Rende così più sicura la regola di deny:
 - Nel firewall stateless, le regole devono consentire il traffico in entrata e in uscita in modo esplicito, rendendo la "deny rule" meno sicura: non si crea un "passaggio", bensì due unidirezionali.
 - Nel firewall stateful, le regole negano tutto il traffico in entrata non richiesto, ma il firewall permette comunque il traffico di risposta legittimo riconoscendo una sessione stabilita dall'interno ("_Only responses are allowed_"). Rimane definito quindi "un passaggio solo".
 
 Essendo per fatta una **verifica sulle connessioni** e non sui pacchetti, il numero di connessioni aperte simultaneamente influenza la performance (anche se ciascuna magari sta scambiando pochi pacchetti), ma dall'altra parte permette il **Tracking** (su cui fare Logging e Accounting), **ispezione profonda sui contenuti** e sui protocolli all'interno dei pacchetti (DPI), implementare il **NAT** e **deframmentare** + ricostruire i pacchetti (prevenendo attacchi come [Teardrop](../NetworkProtocolAttacks.md#killer-packets)): la memoria è gestita proprio per evitare il crash causato da attacchi, ricostruendo il pacchetto in modo sicuro e man mano che arriva, scartandolo subito non appena rileva anomalie nell'offset o nelle dimensioni.
 
-## Application layer firewalls
-Firewall a livello 4 e 5.
+## Circuit Level Firewalls
 
-### Circuit Level Firewalls
-
-### Application Proxies
+## Application Proxies
 
 ---
 Fonti:
