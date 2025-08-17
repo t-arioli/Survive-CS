@@ -93,7 +93,7 @@ L’attaccante si interpone fra due host e vede/modifica il traffico in tempo re
 3. L'attaccante si finge quest'ultimo, spoofando il **DNS Query ID** (il transaction id di ogni DNS Request/Reply), e inietta un IP malevolo nella DNS Cache usando una risposta falsa.
 4. Il record viene salvato e il sito malevolo verrà indirizzato dal dominio iniziale.
 
-La parte complessa è spoofare il DNS Query ID, ma una volta non erano randomizzati.
+La parte complessa è spoofare il DNS Query ID, ma una volta non erano randomizzati, bensì incrementali.
 
 ### DHCP Poisoning Attack
 > Vedi sezione [DHCP](./fir-recalls/network/DHCP.md)
