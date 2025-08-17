@@ -11,8 +11,8 @@ Un firewall è semplicemente un applicatore di regole al più alto livello di si
 
 Si dividono in:
 - **Network layer firewalls**: firewall a livello 3 e 4:
- - Packet Filters (livello 3)
- - Stateful Packet Filters (livello 3 e 4)
+  - Packet Filters (livello 3)
+  - Stateful Packet Filters (livello 3 e 4)
 - **Application layer firewalls**: firewall a livello 4 e 5:
   - Circuit Level Firewalls (livello 4 e 5)
   - Application Proxies (livello 5)
