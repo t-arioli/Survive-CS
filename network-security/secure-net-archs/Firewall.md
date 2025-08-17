@@ -13,9 +13,37 @@ Un firewall è semplicemente un applicatore di regole al più alto livello di si
 Firewall a livello 3 e 4.
 
 ### Packet Filters
+> Vedi sezione [Datagrammi IPv4](../fir-recalls/network/IPDatagram.md)
 
+Processa pacchetto per pacchetto. Estrae l'header IP (e parte dell'header TCP)
+- IP:Porta sorgente e IP:Porta destinazione
+- Tipo di protocollo
+- Opzioni IP
+
+È stateless: non traccia le connessioni TCP e non ispeziona il payload (dati) del pacchetto.
+> Vedi ACL di Cisco
+
+Indipendentemente dalla specifica sintassi, le rules sono espresse come:
+```
+if (il pacchetto matcha una certa condizione) then
+    block / allow / log /other PACKET;
+end;
+```
+
+Esempi di comandi del firewall nativo in Linux:
+- `iptables -P INPUT DROP`: `iptables` è il comando per definire una nuova policy, `-P` è l'opzione per dire "policy di default" quindi applicala se nessuna delle regole successive viene rispettata, `INPUT DROP` è "droppa tutti i pacchetti in input". È la **default deny**.
+- `iptables -A INPUT -d 10.0.0.1 -j ALLOW`: `-A INPUT` è l'opzione per dire "Appendi una nuova regola per i pacchetti in input", `-d 10.0.0.1` indica "tutti i pacchetti destinati a 10.0.0.1", `-j ALLOW` indica che l'azione da eseguire se le condizioni sono rispettate è "allow".
+- `iptables -P OUTPUT DROP`: default deny per il traffico in output.
+- `iptables -A OUTPUT --dport 25 -j ALLOW`: `--dport 25` permette il traffico TCP/UDP verso la porta 25, quindi questa regola permette il traffico in uscita solo per il protocollo SMTP.
+
+Essendo stateless non permette di distinguere spoofed IPs.
 
 ### Stateful Packet Filters (SPF)
+Come sopra + tiene traccia della connessione TCP e a che punto si trova. Rende così più sicura la regola di deny:
+- Nel firewall stateless, le regole devono consentire il traffico in entrata e in uscita in modo esplicito, rendendo la "deny rule" meno sicura: non si crea un "passaggio", bensì due unidirezionali.
+- Nel firewall stateful, le regole negano tutto il traffico in entrata non richiesto, ma il firewall permette comunque il traffico di risposta legittimo riconoscendo una sessione stabilita dall'interno ("_Only responses are allowed_"). Rimane definito quindi "un passaggio solo".
+
+Essendo per fatta una **verifica sulle connessioni** e non sui pacchetti, il numero di connessioni aperte simultaneamente influenza la performance (anche se ciascuna magari sta scambiando pochi pacchetti), ma dall'altra parte permette il **Tracking** (su cui fare Logging e Accounting), **ispezione profonda sui contenuti** e sui protocolli all'interno dei pacchetti (DPI), implementare il **NAT** e **deframmentare** + ricostruire i pacchetti (prevenendo attacchi come [Teardrop](../NetworkProtocolAttacks.md#Teardrop)).
 
 ## Application layer firewalls
 Firewall a livello 4 e 5.
