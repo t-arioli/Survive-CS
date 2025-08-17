@@ -45,5 +45,5 @@ Attacco DoS ma effettuato da un insieme di host malevoli detti **Bot** (che insi
 ---
 Fonti:
 - Slides e lezioni del corso
-- ["Ping of Death"](https://insecure.org/sploits/ping-o-death.html)
+- Kenney: ["Ping of Death"](https://insecure.org/sploits/ping-o-death.html)
 - ["SYN Cookies"](https://cr.yp.to/syncookies/idea)
