@@ -82,7 +82,10 @@ Cambiare l'IP sorgente nei pacchetti UDP e ICMP è semplice. Se l'attaccante si 
 ### MITM (Man-in-the-Middle)
 L’attaccante si interpone fra due host e vede/modifica il traffico in tempo reale, instradando il traffico verso di se. Tutti gli attacchi visti prima e descritti dopo possono rientrare in questa categoria se appunto c'è l'interposizione dell'attaccante, ma non è un classificazione rigida.
 
-### DNS Cache Poisoning Attack
+### DNS Cache Poisoning Attack (Attacco di Kaminsky)
+> Vedi sezione [DNS](./fir-recalls/application/DNS.md)
+
+
 
 ### DHCP Poisoning Attack
 
