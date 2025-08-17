@@ -50,6 +50,9 @@ Come sopra + tiene traccia della connessione TCP e a che punto si trova. Rende c
 
 Essendo per fatta una **verifica sulle connessioni** e non sui pacchetti, il numero di connessioni aperte simultaneamente influenza la performance (anche se ciascuna magari sta scambiando pochi pacchetti), ma dall'altra parte permette il **Tracking** (su cui fare Logging e Accounting), **ispezione profonda sui contenuti** e sui protocolli all'interno dei pacchetti (DPI), implementare il **NAT** e **deframmentare** + ricostruire i pacchetti (prevenendo attacchi come [Teardrop](../NetworkProtocolAttacks.md#killer-packets)): la memoria è gestita proprio per evitare il crash causato da attacchi, ricostruendo il pacchetto in modo sicuro e man mano che arriva, scartandolo subito non appena rileva anomalie nell'offset o nelle dimensioni.
 
+### NAT
+Una sessione è uno scambio a livello di trasporto tra due host.
+
 ## Circuit Level Firewalls
 
 ## Application Proxies
