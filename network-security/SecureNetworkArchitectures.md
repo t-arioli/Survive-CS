@@ -3,6 +3,7 @@
 |------------------------------|
 
 ## Firewalls
+> Vedi sezione [Firewall](./secure-net-archs/Firewall.md)
 
 ## Architetture Dual/Multi Zone
 
