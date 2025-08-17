@@ -6,6 +6,7 @@ Non spiegazioni, ma solo appunti veloci e generici per ricordarsi cose passate e
 
 ## TCP/IP Livello 2: Collegamento
 - [Address Resolution Protocol](./link/ARP.md)
+- [Spanning Tree Protocol](./link/SPT.md)
 
 ## TCP/IP Livello 3: Rete
 - IP
