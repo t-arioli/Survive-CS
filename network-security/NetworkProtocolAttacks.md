@@ -16,7 +16,7 @@ Invio di pacchetti malformati o anomali usati per far crashare o mettere fuori s
 - **Ping of Death**:
   > Vedi sezione [ICMP](./fir-recalls/network/ICMP.md)
 
-  Attacco che sfruttava il fatto che il campo **Total Length** di un datagramma IPv4 definisse come limite di dimensione 65535 Bytes. Inviando u ICMP Echo di dimensionie superiore a questo limite (via Ping), questo pacchetto veniva frammentato in più pacchetti IPv4. L'host target (nei vecchi OS) ricostruiva il pacchetto ICMP originale solo alla ricezione di tutti i datagrammi IPv4 che lo avevano frammentato, causando però un buffer overflow date le dimensioni della echo request.
+  Attacco che sfruttava il fatto che il campo **Total Length** di un datagramma IPv4 definisse come limite di dimensione 65535 Bytes. Inviando un ICMP Echo di dimensioni superiori a questo limite (via Ping), questo pacchetto veniva frammentato in più pacchetti IPv4. L'host target (nei vecchi OS) ricostruiva il pacchetto ICMP originale solo alla ricezione di _tutti_ i datagrammi IPv4 in cui era frammentato, causando però un buffer overflow date le dimensioni della Echo Request.
 - **Teardrop**: venivano inviati pacchetti molto grandi, dunque frammentati, ma con **Fragmentation offset sovrapposti**: molti host non riuscendo a ricostruire il pacchetto originale crashavano.
 - **Land Attack**:
   > Vedi sezione [sulla connessione TCP](./fir-recalls/transport/3WayHandshake.md)
@@ -32,7 +32,7 @@ Attacco in cui l'attaccante genera un gran volume di messaggi SYN da un indirizz
 
 **Soluzione**: usando i **SYN Cookies**, il server non salva nulla in memoria alla ricezione di un SYN, ma compila un Cookie (inserito come Sequence Number del SYN-ACK) contenente le informazioni del richiedente la connessione, hashandole con un timestamp incrementale (un contatore che aumenta ogni 64 secondi) e altre informazioni. L'utente legittimo risponderà con un ACK contenente il (Sequence Number + 1), ma il Seq. Number è il Cookie stesso: alla ricezione il server recupererà il Cookie (ACK -1, che non ha salvato), verificherà ricomputandolo con gli stessi campi (provando anche con degli intervalli recenti al timestamp per tollerare latenze nella generazione del SYNACK inviato precedentemente) e, se trova un valore identico al Cookie ricevuto, salva la connessione in quanto valida.
 
-### Distributed Denial of Service (DDoS)
+## Distributed Denial of Service (DDoS)
 Attacco DoS ma effettuato da un insieme di host malevoli detti **Bot** (che insieme compongono una rete detta **Botnet**) quindi da IP diversi, rendendo difficile la difesa. L'infrastruttura che governa la Botnet è detta **C&C**.
 
 ### Amplification
@@ -71,16 +71,19 @@ Tutto quell'insieme di attacchi in cui viene contraffatta un'identità.
 
 Cambiare l'IP sorgente nei pacchetti UDP e ICMP è semplice. Se l'attaccante si trova nella stessa rete, potrebbe poi sniffare le risposte dal server o usare un ARP Spoofing per catturarle (**non-blind spoofing**); se invece si trova in un'altra rete non riceverà tali risposte, le quali verrebbero comunque spedite all'IP che sta spoofando (**blind spoofing**).
 
-- **Sequence Number Guessing (Attacco di Mitnick)**: per quanto riguarda TCP si aggiunge poi un altro ostacolo: l'handshake a 3 vie. TCP usa i Sequence Number e Acknowledgment Number per tracciare la connessione. Il Sequence Number iniziale (ISN) del server è scelto in maniera random. Se si potesse prevedere, si potrebbe completare la connessione inviando un pacchetto ACK, ma rimane un ulteriore problema: l'attaccante sta comunque usando un IP spoofato e l'host con quell'IP riceverà quel pacchetto SYNACK dal server e, probabilmente, risponderà con un RST in quanto non l'ha avviata lui la connessione (ma appunto l'attaccante che sta "spoofando" il suo IP). L'attacco quindi deve avvenire su due fronti:
-  - attaccare l'host "spoofato", in modo che non si accorga che sta venendo stabilita una connessione "a suo nome", usando un attacco DoS o DDoS. Non riceverà quindi il pacchetto SYNACK.
-  - inviare un SYN con l'IP spoofato, e (parte più importante) indovinare l'ISN del server, inviando un pacchetto ACK con campi ACK = (server_ISN + 1) e SEQ = (client_ISN + 1). In passato, gli ISN erano semplicemente incrementali e dunque facili da indovinare.
-    
-  Completato l'handshake è possibile inviare comandi al server e non importa se l'attaccante non riceverà mai le risposte (che comunque saranno sempre indirizzate all'host sotto attacco DoS): l'obiettivo è _modificare alla cieca_ il comportamento del server fornendo comandi che ne cambino la configurazione. L'IP spoofato quindi non deve essere uno qualsiasi ma un indirizzo di fiducia per il server. 
+- **Sequence Number Guessing (Attacco di Mitnick)**: per quanto riguarda TCP si aggiunge poi un altro ostacolo: l'handshake a 3 vie. TCP usa i Sequence Number e Acknowledgment Number per tracciare la connessione. Il Sequence Number iniziale (ISN) del server è scelto in maniera casuale ma, se si potesse prevedere, si potrebbe completare la connessione inviando un pacchetto ACK. A questo punto rimarebbe un ulteriore problema: l'attaccante sta comunque usando un IP spoofato, di conseguenza l'host legittimo con quell'IP riceverà quel pacchetto SYNACK dal server e, probabilmente, risponderà con un RST in quanto non ha avviato lui la connessione (ma appunto l'attaccante che sta "spoofando" il suo IP).
 
-- **TCP Session Hijacking**: in questo attacco l'attacante, trovandosi nella stessa LAN della vittima, si prende il controllo di una sessione già stabilita verso un server sfruttando ARP Spoofing e/o Sniffing (**non-blind spoofing**). Osservando la sequenza dei vari (Sequence Number, Acknowledgment Number) da entrambi i lati, procede a fingersi la vittima mettendola fuori gioco con un attacco DoS e continuando lo scambio di pacchetti "spoofando" il suo IP e modificando (Sequence Number, Acknowledgment Number) in modo che continuino senza che il server noti anomalie.
+  L'attacco quindi deve avvenire su due fronti:
+  - attaccare l'host "spoofato", in modo che non si accorga che sta venendo stabilita una connessione "a suo nome", usando un attacco DoS o DDoS. Non riceverà quindi il pacchetto SYNACK.
+  - inviare un SYN con l'IP spoofato, e (parte più importante) **indovinare l'ISN del server**, inviando un pacchetto ACK con campi ACK = (server_ISN + 1) e SEQ = (client_ISN + 1). In passato, gli ISN erano semplicemente incrementali e dunque facili da indovinare.
+    
+  Completato l'handshake è possibile inviare comandi al server, non importa se l'attaccante non riceverà mai le risposte (che comunque saranno sempre indirizzate all'host sotto attacco DoS): l'obiettivo è _modificare alla cieca_ il comportamento del server fornendo comandi che ne cambino la configurazione. L'IP spoofato quindi non deve essere uno qualsiasi ma un indirizzo di fiducia per il server. 
+
+- **TCP Session Hijacking**: in questo attacco l'attaccante, trovandosi nella stessa LAN della vittima, si prende il controllo di una sessione già stabilita verso un server sfruttando ARP Spoofing e/o Sniffing (**non-blind spoofing**). Osservando la sequenza dei vari (Sequence Number, Acknowledgment Number) da entrambi i lati, procede a fingersi la vittima mettendola fuori gioco con un attacco DoS e continuando lo scambio di pacchetti "spoofando" il suo IP e modificando (Sequence Number, Acknowledgment Number) in modo che continuino senza che il server noti anomalie.
   
-### MITM (Man-in-the-Middle)
-L’attaccante si interpone fra due host e vede/modifica il traffico in tempo reale, instradando il traffico verso di se. Tutti gli attacchi visti prima e descritti dopo possono rientrare in questa categoria se appunto c'è l'interposizione dell'attaccante, ma non è un classificazione rigida.
+## MITM (Man-in-the-Middle)
+L’attaccante si interpone fra due host e vede/modifica il traffico in tempo reale, instradando il traffico verso di se.
+> Tutti gli attacchi visti prima possono rientrare in questa categoria se appunto c'è l'interposizione dell'attaccante, ma non è un classificazione rigida.
 
 ### DNS Cache Poisoning Attack (Attacco di Kaminsky)
 > Vedi sezione [DNS](./fir-recalls/application/DNS.md)
@@ -90,7 +93,7 @@ L’attaccante si interpone fra due host e vede/modifica il traffico in tempo re
 3. L'attaccante si finge quest'ultimo, spoofando il **DNS Query ID** (il transaction id di ogni DNS Request/Reply), e inietta un IP malevolo nella DNS Cache usando una risposta falsa.
 4. Il record viene salvato e il sito malevolo verrà indirizzato dal dominio iniziale.
 
-La parte complessa è spoofare il DNS Query ID.
+La parte complessa è spoofare il DNS Query ID, ma una volta non erano randomizzati.
 
 ### DHCP Poisoning Attack
 > Vedi sezione [DHCP](./fir-recalls/network/DHCP.md)
