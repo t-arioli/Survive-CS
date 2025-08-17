@@ -36,14 +36,49 @@ Attacco in cui l'attaccante genera un gran volume di messaggi SYN da un indirizz
 Attacco DoS ma effettuato da un insieme di host malevoli detti **Bot** (che insieme compongono una rete detta **Botnet**) quindi da IP diversi, rendendo difficile la difesa. L'infrastruttura che governa la Botnet è detta **C&C**.
 
 ### Amplification
-- **Smurf**
+Sottocategoria di attacchi DDoS in cui l'obiettivo rimane saturare la bandwidth della vittima ma sfruttando protocolli basati su UDP (quindi che non validano l'IP del mittente), in sintesi facendo scatenare da una singola richiesta migliaia di messaggi verso la vittima inviati dagli _amplifiers_, nodi che agiscono per conto dell'attaccante (triggerati dalla richiesta iniziale dell'attaccante). 
+
+- **Smurf**:
+  > Vedi sezione [ICMP](./fir-recalls/network/ICMP.md)
+
+  L’attaccante invia un ICMP Echo Request a un indirizzo broadcast di una rete con come indirizzo sorgente l’IP spoofato della vittima. Tutti i dispositivi della rete risponderanno alla vittima (IP sorgente), amplificando il traffico con migliaia di ICMP replies.
+
+  <img width=500 src="/.media/npa2.png" />
 
 ## Sniffing
+Normalmente la NIC passa all'OS solo i pacchetti destinati all'indirizzo IP assegnato ad essa, ma è sempre possibile _sniffare_ tutti i pacchetti di rete letti direttamente dal livello 2.
 
 ## Spoofing
+Tutto quell'insieme di attacchi in cui viene contraffatta un'identità.
+
+### ARP Spoofing & Cache Poisoning
+
+- **LAN generiche**:
+  > Vedi sezione [ARP](./fir-recalls/link/ARP.md)
+
+  Essendo ARP un protocollo stateless e senza autenticazione, basta inviare delle **ARP Replies** a _tutti_ i nodi in una sottorete per sovrascrivere i valori corretti nelle ARP tables e far si che il traffico verso un IP locale sia diretto verso il MAC address dell'attaccante. Infatti ARP si "fida" di qualsiasi messaggio ricevuto in LAN. Possibili soluzioni:
+  - Verifica delle risposte ARP prima di accettarle, confrontando il MAC ricevuto con quello in cache, e agendo secondo policies stabilite in caso di conflitto.
+  - Assegnare un SEQ/ID ad ogni ARP request (e ARP reply di conseguenza) evitando così di accettare ARP Replies fuori contesto.
+- **CAM Tables MAC Flooding**: le CAM Tables sono l'analogo della ARP Table per gli Switch (ricorda che lavorano a livello 2) per instradare tutti i pacchetti nella LAN. Inviando molti pacchetti con MAC Addresses falsi si porta al riempimento della tabella (e al blocco dell'operatività dello switch). Possibili soluzioni:
+  - Port security: limitare il numero di MAC Address che possono essere appresi da una singola porta.
+- **Spanning Tree Protocol**:
+  > Vedi sezione [STP](./fir-recalls/link/STP.md)
+
+  I pacchetti BPDU non sono autenticati, quindi un attaccante può creare pacchetti falsi (inserendo il proprio MAC Address) per cambiare la topologia dello Spanning Tree e/o modificare il root, tanto non viene fatto alcun controllo e si prendono in considerazione tutti quelli che arrivano.
+  
+### TCP Spoofing Attack
+> Vedi sezione [sulla connessione TCP](./fir-recalls/transport/3WayHandshake.md)
+
+Cambiare l'IP sorgente nei pacchetti UDP e ICMP è semplice, ma rimane un problema: se l'attaccante si trova nella stessa rete, potrebbe sniffare le risposte dal server o usare un ARP Spoofing per catturarle (**non-blind spoofing**); ma se si trova in un'altra rete non riceverà tali risposte, le quali verrebbero comunque spedite all'IP che sta spoofando (**blind spoofing**).
+
+Per quanto riguarda i pacchetti TCP si aggiunge poi un altro ostacolo: l'handshake a 3 vie.
+
+
+
 
 ---
 Fonti:
 - Slides e lezioni del corso
 - Kenney: ["Ping of Death"](https://insecure.org/sploits/ping-o-death.html)
-- ["SYN Cookies"](https://cr.yp.to/syncookies/idea)
+- Bernstein: ["SYN Cookies"](https://cr.yp.to/syncookies/idea)
+- Rossow: ["Amplification Hell: Abusing Network Protocols for DDoS"](https://www.christian-rossow.de/articles/Amplification_DDoS.php)
