@@ -1,5 +1,5 @@
 # Vulnerabilità nei binari
-| [Torna su](/)|
+| [Torna su](/README.md)|
 |------------------------------|
 
 1. [Stack smashing](./StackSmashing.md)
