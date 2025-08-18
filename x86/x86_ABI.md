@@ -1,5 +1,5 @@
 # x86 Application Binary Interface
-| [Torna su](/x86)|
+| [Torna su](/x86/README.md)|
 |------------------------------|
 > **Prerequisiti**
 >
