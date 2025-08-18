@@ -27,6 +27,15 @@ Un esempio di regole sono le seguenti:
 | FW1 | Outbound mail server | * | Da DMZ a Internet | * | 25 | Allow | Permettere l'invio di mail in uscita (parte 2) |
 
 ## Virtual Private Networks
+Permettere l'accesso alle risorse private (dai dipendenti) senza usare canali dedicati ma attraverso Internet, in maniera crittografata.
+
+<img width=500 src="/.media/vpn.png" />
+
+2 modalità:
+- **Fully tunnelling**: ogni pacchetto va attraverso il tunnel. Singolo punto di controllo.
+- **Split tunnelling**: il traffico solo verso la rete privata va nel tunnel, il traffico verso Internet passa attraverso l'ISP come al solito. Più efficiente, meno controllo.
+
+Diverse tecnologie le implementano: **PPTP** (Point-to-point Tunneling Protocol) di Microsoft, **SSH Tunnel**, **OpenVPN** (basato su TLS), **IPSEC** su IPv6, ecc...
 
 --- 
 Fonti:
