@@ -1,5 +1,5 @@
 # Sicurezza delle applicazioni Web
-| [Torna su](/)|
+| [Torna su](/README.md)|
 |------------------------------|
 
 > **Prerequisiti**
