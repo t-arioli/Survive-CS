@@ -2,6 +2,9 @@
 | Parte della sezione su Architetture delle reti sicure |
 |------------------------------|
 | Questa pagina è un approfondimento della sezione [Architetture delle reti sicure](../SecureNetworkArchitectures.md). |
+> **Prerequisiti**
+>
+> Fondamenti di Internet e Reti
 
 Un firewall è un sistema di controllo sugli accessi ad una rete che verifica tutti i pacchetti in entrata ed in uscita verso/da essa. Ha principalmente le funzionalità di filtro dei pacchetti IP e di NAT (Network Address Translation). Di fatto è la barriera tra la LAN e l'esterno. 
 
@@ -50,9 +53,30 @@ Come sopra + tiene traccia della connessione TCP e a che punto si trova. Rende c
 
 Essendo per fatta una **verifica sulle connessioni** e non sui pacchetti, il numero di connessioni aperte simultaneamente influenza la performance (anche se ciascuna magari sta scambiando pochi pacchetti), ma dall'altra parte permette il **Tracking** (su cui fare Logging e Accounting), **ispezione profonda sui contenuti** e sui protocolli all'interno dei pacchetti (DPI), implementare il **NAT** e **deframmentare** + ricostruire i pacchetti (prevenendo attacchi come [Teardrop](../NetworkProtocolAttacks.md#killer-packets)): la memoria è gestita proprio per evitare il crash causato da attacchi, ricostruendo il pacchetto in modo sicuro e man mano che arriva, scartandolo subito non appena rileva anomalie nell'offset o nelle dimensioni.
 
-### NAT
-Una sessione è uno scambio a livello di trasporto tra due host.
+### Network Address Translation
+> **Sessione**: connessione persistente e atomica tra due host a livello 4
+>
+La sessione è un concetto legato al protocollo TCP, mentre in UDP non esiste questo concetto, nonostante nelle applicazioni che si appoggiano su di esso (VoIP, DNS, Streaming) possiamo identificare un concetto di _sessione logica_.
 
+Nell'implementazione del NAT la parte più delicata è capire come permettere lo stabilire di una sessione nel momento in cui gli IP intranet vengono tradotti nell'unico esterno. Infatti il rischio è di non riuscire a mantenere la sessione stabilita e/o di non riuscire ad indentificarla correttamente nello scambio di pacchetti successivo.
+
+- **TCP**:
+  
+  <img width=500 src="/.media/firewall1.png" />
+  
+  1. Dall'interno viene inviato un pacchetto SYN. Attraverso il firewalll viene verificato se lo slot NAT esiste. Se non esiste (come molto probabile se si tratta di un pacchetto SYN) si controllano le regole e, se la connessione è permessa, si crea un nuovo slot NAT
+  2. La risposta SYNACK arriva dall'esterno, di nuovo viene fatto un check se esiste lo slot NAT (se è tutto ok la risposta è sì). Se non dovesse esistere il pacchetto viene scartato.
+
+  > Nello schema si vede come vengano modificati anche i campi ISN e ACK dei pacchetti attraverso il NAT. Ho verificato sul libro Kurose, Ross: "Reti di calcolatori e Internet", cap. 4.3.4 e non ci cita mai questa cosa. A quanto pare è possibile per
+  > 1. motivi di sicurezza
+  > 2. nel caso vengano modificati valori all'interno del payload TCP dunque portando ad avere pacchetti con più byte e quindi potenzialmente più pacchetti proprio. Ma io credo sia più la prima cosa in questo caso perché modifica con un offset fisso.
+
+- **UDP**:
+  
+  <img width=500 src="/.media/firewall2.png" />
+  
+  Viene gestita in maniera simile a prima ma invece di controllare ISN e ACK per capire a quale sessione appartiene (campi non presenti nell'header UDP) si controlla se all'interno di un certo timeout (ad esempio 2 minuti) ci sono stati invii sempre tra src e dst.
+  
 ## Circuit Level Firewalls
 
 ## Application Proxies
