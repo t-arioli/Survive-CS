@@ -1,5 +1,5 @@
 # Architettura x86
-| [Torna su](/)|
+| [Torna su](/README.md)|
 |------------------------------|
 
 1. [x86 Instruction Set Architecture](./x86_ISA.md)
