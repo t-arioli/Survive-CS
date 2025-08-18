@@ -1,5 +1,5 @@
 # x86 Instruction Set Architecture
-| [Torna su](/x86)|
+| [Torna su](/x86/README.md)|
 |------------------------------|
 
 > **Prerequisiti**
