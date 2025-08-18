@@ -1,5 +1,5 @@
 # Stack smashing
-| [Torna su](/binary-vulnerabilities)|
+| [Torna su](/binary-vulnerabilities/README.md)|
 |------------------------------|
 > **Prerequisiti**
 >
