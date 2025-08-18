@@ -76,6 +76,31 @@ Nell'implementazione del NAT la parte più delicata è capire come permettere lo
   <img width=500 src="/.media/firewall2.png" />
   
   Viene gestita in maniera simile a prima ma invece di controllare ISN e ACK per capire a quale sessione appartiene (campi non presenti nell'header UDP) si controlla se all'interno di un certo timeout (ad esempio 2 minuti) ci sono stati invii sempre tra src e dst.
+
+### File Transfer Protocol
+FTP è l'esempio di protocollo che usa porte dinamiche: sulla porta 21 stabilisce il cosiddetto **Control channel** (la connessione su cui vengono inviati i comandi) mentre le porte su cui avverrà lo scambio dei dati sono decise a runtime (**Data channel**). FTP in modalità standard opera come segue:
+1. Il client invia al Server (<indirizzo server>:<porta 21>) il comando `PORT <indirizzo client>:<DYNAMIC>` dove <DYNAMIC> è la sua porta verso cui il server deve aprire il Data channel.
+2. Il server risponde con OK
+3. Il server apre una connessione dalla sua porta (20) verso <ip client>:<DYNAMIC>
+
+<img width=500 src="/.media/firewall3.png" />
+
+Il firewall del client deve permettere quindi l'apertura della connessione verso il client per il data channel. Inoltre il NAT non esporrà l'indirizzo+porta del client ma la sua traduzione pubblica, quindi il firewall deve poter leggere il contenuto del payload a livello 5 e modificarne il contenuto. Analogo discorso va fatto lato server. In sintesi:
+- il firewall lato cliente deve aprire una connessione **outbound** (verso l'esterno) sul client verso la porta :21 del server + dinamicamente aprire e chiudere connessioni **inbound** (verso l'interno) sulla porta :DYNAMIC del client specificata nel comando PORT.
+- il firewall lato server deve aprire una connessione **inbound** (verso l'interno) sulla porta :21 del server + dinamicamente aprire e chiudere connessioni **outbound** (verso l'esterno) sul server verso la porta :DYNAMIC del client specificata nel comando ricevuto PORT.
+
+<img width=500 src="/.media/firewall4.png" />
+
+FTP può essere eseguito anche in modalità passiva, dove cioè è sempre il client ad aprire le connessioni verso il server, anche per il Data channel. Ciò lo rende più facile da gestire a livello di firewall:
+1. Il client invia al Server (<indirizzo server>:<porta 21>) il comando `PASV`
+2. Il server risponde con OK <DYNAMIC>, indicando quindi la sua porta verso cui aprire la connessione per il trasferimento di dati.
+3. Il client apre una connessione dalla sua porta verso <IP server>:<DYNAMIC> 
+
+In sintesi:
+- il firewall lato client deve aprire una connessione **outbound** (verso l'esterno) sul client verso la porta :21 del server + dinamicamente aprire e chiudere connessioni **outbound** (verso l'esterno) sul client verso la porta :DYNAMIC sempre del server.
+- il firewall lato server deve aprire una connessione **inbound** (verso l'interno) sulla porta :21 del server + dinamicamente aprire e chiudere connessioni **inbound** (verso l'interno) sulla porta :DYNAMIC sempre del server.
+
+<img width=500 src="/.media/firewall5.png" />
   
 ## Circuit Level Firewalls
 
