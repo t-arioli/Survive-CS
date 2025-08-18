@@ -103,8 +103,12 @@ In sintesi:
 <img width=500 src="/.media/firewall5.png" />
   
 ## Circuit Level Firewalls
+Il client si connette ad una porta TCP specifica del firewall, che lo connette a <indirizzo ip>:<port> desiderata. Di fatto un proxy TCP. Non usato
 
 ## Application Proxies
+Come i Circuit Firewalls ma a livello 5. Mai trasparenti al client, ogni protocollo richiede il proprio proxy per ispezionare, validare e modificare dati a livello applicativo. Permette così di autenticare utenti, applicare policies di filtering, scanning, antispam, logging avanzato, ecc.
+
+Può essere usato per difendere i client o per difendere i server (reverse proxy).
 
 ---
 Fonti:
