@@ -43,3 +43,4 @@ Condiseriamo ad esempio 3 attori: la vittima, mybank.com e attacker.com
 ---
 Fonti:
 - Slides e lezioni dal corso
+- Gollmann: "Computer Security", cap. 18.4
