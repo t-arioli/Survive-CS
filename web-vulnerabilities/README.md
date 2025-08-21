@@ -89,8 +89,8 @@ Creazione di una sessione:
 
 Rischi nella sicurezza:
 - Bisogna evitare che il token sia prevedibile, non un semplice incremento nel valore quindi. Bisogna evitare il rischio di **spoofing**. 
-- Terminazione: quando termina una sessione? come chiuderla in maniera sicura? come gestire le sessioni attive ma in stallo? Ogni token deve avere una durata ragionevole, tendendo conto che la scadenza all'interno del Cookie è manomettibile! Quindi non verificare la scadenza solo lato client.
-- La conservazione della sessione dovrebbe essere cifrata lato client e server
+- Terminazione: quando termina una sessione? come chiuderla in maniera sicura? come gestire le sessioni attive ma in stallo? Ogni token deve avere una durata ragionevole, tendendo conto che la scadenza all'interno del Cookie è manomettibile! Quindi non verificare la scadenza solo lato client. 
+- La conservazione della sessione dovrebbe essere cifrata lato client e server: cripta il cookie con una chiave memorizzata sul server (usare un nonce e una scadenza per evitare attacchi di replay) e memorizza i dati di sessione su server indicizzati da un valore casuale. Salva nel cookie quel valore casuale.
 
 Siccome HTTP è stateless (noi stiamo simulando la statefulness con i Cookie) è sempre possibile:
 - rubare i Cookie con un attacco XSS.
