@@ -26,7 +26,7 @@ Invio di pacchetti malformati o anomali usati per far crashare o mettere fuori s
 ### SYN Flood
 > Vedi sezione [sulla connessione TCP](./fir-recalls/transport/3WayHandshake.md)
 
-Attacco in cui l'attaccante genera un gran volume di messaggi SYN da un indirizzo IP spoofed (potrebbe esserci un Firewall se usasse un indirizzo IP qualsiasi) ma senza mai completare la connessione, quindi senza mai inviare un SYNACK: lo scopo è causa un **blocco della Server Queue**, impedendo così la possibilità di stabilire connessioni con utenti legittimi e bloccando il servizio.
+Attacco in cui l'attaccante genera un gran volume di messaggi SYN da un indirizzo IP spoofed (potrebbe esserci un Firewall se l'attaccante usasse un indirizzo IP qualsiasi) ma senza mai completare la connessione, quindi senza mai inviare un ACK: lo scopo è causa un **blocco della Server Queue**, impedendo così la possibilità di stabilire connessioni con utenti legittimi e bloccando il servizio.
 
 <img width=500 src="/.media/npa1.png" />
 
