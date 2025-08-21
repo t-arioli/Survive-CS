@@ -50,16 +50,6 @@ Esempio:
   
 Il codice malevolo viene sempre e solo eseguito in locale. Si sfrutta il fatto che vengono caricati dati nella pagina stessa senza verificarli. 
 
-## Same Origin Policy
-Seppur il codice sia eseguito solo nel browser, sono possibili tramite questo tutta una serie di operazioni:
-- furto dei cookie
-- hijack della sessione
-- manipolazione della sessione e esecuzione di transazioni faudolente
-- snooping
-- navigare nei Downloads
-
-Per questo tutti i web client implementano la policy **SOP** (**Same Origin Policy**): tutto il codice lato client proveniente dall'origin A (<PROTOCOL, HOST, PORT>) deve poter accedere _solo_ ai dati provenienti dalla stessa origin A. Nella pratica però questo confine è labile.
-
 ## Filtering
 Se il problema nel XSS è la possibilità di iniettare codice da un client malevole, la soluzione può essere impedire ciò. Ma non si possono impedire le POST di testo. Allora una soluzione può essere _**whitelistare**_ solo i caratteri di testo puro. Ma così limitiamo il potere espressivo, potrebbero servire i caratteri `>`, `<` e `/`, e permettendo questi si permette di conseguenza la possibilità di iniettare `<script>...</script>`.
 
