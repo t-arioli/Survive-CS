@@ -4,6 +4,6 @@
 
 ---
 Fonti:
-- Gollmann: "Computer Security", cap.
-- Trappe, Washington: "Crittografia. Con elementi della teoria dei codici", cap.
+- Gollmann: "Computer Security", cap. 16.5
+- Trappe, Washington: "Crittografia. Con elementi della teoria dei codici", cap. 10.7
 - Slides e lezioni del corso
