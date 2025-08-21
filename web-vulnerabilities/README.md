@@ -76,20 +76,21 @@ HTTP è un protocollo stateless, che inoltre non permette al server di salvare a
 
 Creazione di una sessione:
 1. Utente invia credenziali invocando `/login`
-2. Il web server genera e salva un SessionId `user=foo <-> 1K3Vu1r3`
-3. Il web server risponde con un Cookie contenente quell'id:
+2. Il web server genera e salva un SessionId (SID) `user=foo <-> 1K3Vu1r3`
+3. Il web server risponde con un Cookie contenente quel SID:
    ```
    Set-Cookie: SSID=1K3Vu1r3;
    Domain=foo.com; Path=/;
    Expires=Wed, 13 Jan 2021 22:23:01
    GMT; Secure; HttpOnly
    ```
-4. Il browser dell'utente salva il SessionId per le future richieste al web server
+   Il Cookie è conservato nel campo `Set-Cookie` dell'header HTTP.
+4. Il browser dell'utente salva il SessionId per le future richieste al web server, e lo metterà (solo il SID) nell'header di ogni richiesta successiva che farà al server.
 
 Rischi nella sicurezza:
 - Bisogna evitare che il token sia prevedibile, non un semplice incremento nel valore quindi. Bisogna evitare il rischio di **spoofing**. 
-- Terminazione: quando termina una sessione? come chiuderla in maniera sicura? come gestire le sessioni attive ma in stallo? Ogni token deve avere una durata ragionevole, con scadenza da conservare ma non all'interno del Cookie! (manomettibile).
-- La conservazione della sessione dovrebbe essere cifrata.
+- Terminazione: quando termina una sessione? come chiuderla in maniera sicura? come gestire le sessioni attive ma in stallo? Ogni token deve avere una durata ragionevole, tendendo conto che la scadenza all'interno del Cookie è manomettibile! Quindi non verificare la scadenza solo lato client.
+- La conservazione della sessione dovrebbe essere cifrata lato client e server
 
 Siccome HTTP è stateless (noi stiamo simulando la statefulness con i Cookie) è sempre possibile:
 - rubare i Cookie con un attacco XSS.
@@ -100,7 +101,18 @@ Siccome HTTP è stateless (noi stiamo simulando la statefulness con i Cookie) è
 >
 Più dettagli nella sezione apposita.
 
+## Same Origin Policy
+Seppur il codice sia eseguito solo nel browser, sono possibili tramite questo tutta una serie di operazioni:
+- furto dei cookie
+- hijack della sessione
+- manipolazione della sessione e esecuzione di transazioni faudolente
+- snooping
+- navigare nei Downloads
+
+Per questo tutti i web client implementano la policy **SOP** (**Same Origin Policy**): tutto il codice lato client proveniente dall'origin A (<PROTOCOL, HOST, PORT>) deve poter accedere _solo_ ai dati provenienti dalla stessa origin A. Nella pratica però questo confine è labile.
+
 ---
 Fonti
 - Slides e lezioni dal corso
+- Gollmann: "Computer Security", cap. 18
 - [Il mio progetto per il corso "_Tecnologie Informatiche per il Web_" del 2022](https://github.com/t-arioli/Progetto-TIW-2022)
