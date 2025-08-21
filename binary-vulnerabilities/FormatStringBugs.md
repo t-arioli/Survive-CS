@@ -37,7 +37,7 @@ L'elenco dei **segnaposto** è il seguente:
 
 La format string è usata in tutte le funzioni di stampa, quindi oltre `printf` anche `fprintf`, `sprintf`, `snprintf`...
 
-Consideriamo (ma vale anche per tutte le funzioni di print) la funzione `snprint`, progettata appunto per non essere vulnerabile ai buffer overflows:
+Consideriamo (ma vale anche per tutte le altre funzioni di print) la funzione `snprint`, progettata appunto per non essere vulnerabile ai buffer overflows:
 > snprintf(char *BUFFER_IN_CUI_STAMPARE, size_t SIZE_DEL_BUFFER, const char *FORMAT_STRING, arg1, arg2, ...)
 
 Durante l'esecuzione, il comportamento usuale è quello della classica chiamata di funzione: i parametri vengono pushati sullo stack da destra a sinistra e viene eseguita la chiamata. Quindi lo stack sarà come segue:
@@ -63,7 +63,7 @@ INDIRIZZI ALTI
 
 INDIRIZZI BASSI
 ```
-In questo esempio, è stata dichiarata una forma string con 3 argomenti, quindi `snprintf` si aspetta 3 valori interi sullo stack, e infatti leggerà questi.
+In questo esempio, è stata dichiarata una format string con 3 argomenti, quindi `snprintf` si aspetta 3 valori interi sullo stack, e infatti leggerà questi.
 
 Vediamo ora:
 ```
@@ -88,7 +88,7 @@ INDIRIZZI ALTI
 
 INDIRIZZI BASSI
 ```
-Anche in questo esempio `snprintf` andrà a leggere i 3 argomenti pushati sullo stack a causa di come è definita la format string, peccato che questi siano il contenuto di quello che già c'era sullo stack! Di fatto stiamo printando il contenuto attuale dello stack (printando in esadecimale abbiamo esattamente il contenuto della memoria).
+Anche in questo esempio `snprintf` andrà a leggere i 3 argomenti pushati sullo stack (per via di come è definita la format string), peccato che questi siano il contenuto di quello che già c'era sullo stack! Di fatto stiamo printando il contenuto attuale dello stack (printando in esadecimale abbiamo esattamente il contenuto della memoria).
 
 > **Nota bene**: qual è la posizione di buffer? **_Dipende dal programma_**: .data, .bss, stack o heap
 
@@ -111,7 +111,7 @@ int main (int argc, char* argv[]) {
 }
 
 ```
-La format string è sullo stack. Possiamo passare a questo codice una forma string che vada a leggere "indietro sullo stack" finché non ritroviamo la format string stessa! (instanziata all'inizio in argv[]) riconoscendola come flag:
+La format string è sullo stack (parte alta). Possiamo passare a questo codice una format string che vada a leggere "indietro sullo stack" finché non ritroviamo la format string stessa! (instanziata all'inizio in argv[]) riconoscendola come flag:
 ```
 $ ./vuln "AAAA %x %x ... %x"
 buffer: AAAA b7ff0ae0 b7ffddfd ... 41414141
@@ -180,7 +180,7 @@ printf("AAAAA", &target);
 //target == 5
 ```
 
-Torniamo al codice sopra: se lanciamo di nuovo l'esecuzione dandogli come argomento una forma string contenente `%n`;
+Torniamo al codice sopra: se lanciamo di nuovo l'esecuzione dandogli come argomento una format string contenente `%n`;
 ```
 $ ./vuln.o "AAAA %x %x %x"
 AAAA F7FA4E34 0 F7D98CB9h
@@ -191,9 +191,9 @@ Segmentation fault (core dumped)
 L'idea non è a caso: con `%n` è stata tentata la scrittura di un valore (il numero di caratteri stampati) all'indirizzo 0 (il valore letto dallo stack e interpretato dal segnaposto `%n`).
 
 Come exploitare questo comportamento?
-1. mettere sullo stack l'indirizzo della cella target da modificare
+1. mettere sullo stack l'indirizzo della **cella target** da modificare
 2. usare `%x` e `%N\$x` per trovare **dove si trova** questo indirizzo
-3. data N la posizione (dell'indirizzo) trovata al punto 2, usare `%N\$n` per caricare un valore nella cella target (mi spiego meglio: sai che l'indirizzo target è ad una certa posizione N, usando `\n` vai a caricare il count di tutto quello che hai stampato all'interno proprio di quell'indirizzo).
+3. data N la posizione (dell'indirizzo) trovata al punto 2, usare `%N\$n` per caricare un valore nella cella target (mi spiego meglio: sai che l'indirizzo target è stato salvato ad una certa posizione N, usando `\n` vai a caricare il count di tutto quello che hai stampato all'interno proprio di quell'indirizzo).
    Ok, spiegato così so già che tra 5 minuti me lo dimentico, serve uno schema. Torniamo qua:
    ```
         INDIRIZZI ALTI
@@ -216,12 +216,14 @@ Come exploitare questo comportamento?
 
         INDIRIZZI BASSI
     ```
-   Se lancio il comando `$ ./vuln "AAAA %3\$x"` stampo roba1, se lancio `$ ./vuln "AAAA %2\$x"` stampo roba2, se lancio `$ ./vuln "AAAA %N-1\$x"` stampo robaN-1 (ricorda che funziona uguale anche senza AAAA, cioè AAAA serve solo come flag, e ovviamente essendo parte della format string che usiamo per stampare i valori esadecimali viene stampata anche AAAA).
+   Se lancio il comando `$ ./vuln "AAAA %3\$x"` stampo roba1, se lancio `$ ./vuln "AAAA %2\$x"` stampo roba2, se lancio `$ ./vuln "AAAA %N-1\$x"` stampo robaN-1 
+   > Ricorda: funziona uguale anche senza AAAA, cioè AAAA serve solo come flag, e ovviamente essendo parte della format string che usiamo per stampare i valori esadecimali viene stampata anche AAAA
+   > 
    Ora arriviamo a `$ ./vuln "AAAA %N\$x"`, che stampa AAAA (sperando sia allineata, altrimenti basta aggiungere qualche altro carattere, esempio "AAAA00 %N+1\$x" in modo che le quattro AAAA vengano "spinte" piu in alto sullo stack ma siano esattamente allineate secondo il giusto offset).
    > Ricorda: lo stack, come tutta la memoria, è indirizzata al byte, ma noi stiamo interpretando questi come indirizzi di registri da 4 byte: è il modo in cui la stiamo usando noi.
    >
    > Inoltre, ricorda che x86 è Little Endian
-4. Trovato N, se lanciamo `$ ./vuln "AAAA %N\$n"` non stiamo piu stampando con `\x`, ma stiamo prendendo AAAA come fosse un indirizzo di memoria e andiamo a mettere dentro esso il numero di caratteri stampanti dalla funzione printf. Immagina ora che AAAA sia un indirizzo di memoria valido: stiamo caricando direttamente in 0x41414141 (AAAA) un valore!
+5. Trovato N, se lanciamo `$ ./vuln "AAAA %N\$n"` non stiamo piu stampando con `\x`, ma stiamo prendendo AAAA come fosse un indirizzo di memoria e andiamo a mettere dentro esso il numero di caratteri stampanti dalla funzione printf. Immagina ora che AAAA sia un indirizzo di memoria valido: stiamo caricando direttamente in 0x41414141 (AAAA) un valore!
 
 ### Domanda 1: in pratica, come scrivere un indirizzo sullo stack usando solo una format string? Fin'ora l'unica cosa che abbiamo scritto è AAAA
 Per facilitarci, useremo ~Python~ Perl per generare caratteri non printabili:
@@ -340,7 +342,7 @@ int main (int argc, char* argv[]) {
 ```
 Cosa fa: 
 1. riceve la format string come argomento (quindi la format string sarà sempre all'interno di argv[1])
-2. (chiamata `test` e passa *arg == *"format string", viene allocato buf)
+2. (chiama `test` e passa *arg == *"format string", viene allocato buf)
 3. `snprintf` stampa dentro buffer. Quindi prima che venga eseguita, la situazione sullo stack è quella nota:
    ```
         INDIRIZZI ALTI
@@ -394,7 +396,7 @@ Cosa fa:
         INDIRIZZI BASSI
    ```
    quindi il risultato è che abbiamo scritto AAAA nel buffer (che è allocato apppena sopra il puntatore *arg pushato sullo stack per la chiamata a `snprintf`) e in più stiamo subito rileggendo AAAA stesso usando i segnaposto `%x`!
-5. trovo il punto sopra molto rognoso, quindi facciamo che metto qui _come si dovrebbe comportare_ la chiamata a `snprintf`: se fosse l'usuale `snprintf(buf, 250, "AAAA %x %x", arg_a, arg_b);` lo stack sarebbe cosìç
+5. trovo il punto sopra molto rognoso, quindi facciamo che metto qui _come si dovrebbe comportare_ la chiamata a `snprintf`: se fosse l'usuale `snprintf(buf, 250, "AAAA %x %x", arg_a, arg_b);` lo stack sarebbe così:
     ```
         INDIRIZZI ALTI
         
@@ -477,32 +479,31 @@ $ ./vuln3 "$(perl -e 'print "\xCC\xF6\xFF\xBF%1000c%1\$x"')"
 Da questo esempio si vede anche quanto è comodo il trucco usato da vuln3.c! Niente allineamenti, niente calcoli, solo diretta stampa del numero di caratteri.
 
 ### Domanda 5: ok, belissimo, ma così posso stampare solo valori "non troppo grandi". Di fatto un indirizzo è un numero dell'ordine dei milioni
-Scrivere un indirizzo a 32 bit equivale a scrivere 2 words (16 + 16 bit). Possiamo farlo con due operazioni, scrivendo prima in **target1** la word più in nasso sullo stack (i 16 MSB dell'indirizzo) e poi la word **target2** più in alto (i 16 LSB). Queste due scritture però dobbiamo farle con la stessa format string. Ci serve quindi:
-- gli indirizzi target1 e target2 (2 indirizzi di due word, quindi due indirizzi distanti l'uno dall'altro 2 byte (16 bit))
-- la posizone (%POS\$n)
+Scrivere un indirizzo a 32 bit equivale a scrivere 2 words (16 + 16 bit). Possiamo farlo con due operazioni, scrivendo prima in **target** la word più in basso sullo stack (quindi i 16 MSB dell'indirizzo) e poi in **target + 2B** la word più in alto (i 16 LSB). Queste due scritture però dobbiamo farle con la stessa format string. Ci serve quindi:
+- gli indirizzi target e target + 2B (2 indirizzi da 1 word ciascuno (16 bit), quindi due indirizzi distanti l'uno dall'altro 2 byte, ma consecutivi che formino uno da 32 bit (4 byte))
+- la posizone (%POS\$n) dove abbiamo salvato target e target+2 (per comodità appena sopra)
 Vediamo passo passo:
 1. posizionare gli indirizzi target sullo stack come visto fin'ora
-2. trovare la loro poszione come visto fin'ora
+2. trovare la loro posizione come visto fin'ora
    ```
    INDIRIZZI ALTI
    |----------------------|
-   |         target2      | posizione N+1
+   |        target+2      | posizione N+1
    |----------------------|
-   |        target1       | posizione N
+   |        target        | posizione N
    |----------------------|
    INDIRIZZI ALTI
-
-   in tutto questo ricorda sempre che la memoria è indirizzata al byte,
-   ma noi la visualiziamo (per nostra convenzione) indirizzata a 4 byte
-
+   ```
+   in tutto questo ricorda sempre che la memoria è indirizzata al byte, ma noi la visualiziamo (per nostra convenzione) indirizzata a 4 byte. Quindi visivamente in target verrano caricati i valori così:
+   ```
    INDIRIZZI ALTI
    |----------------------|
-   | *target2  | *target1 | indirizzo target2 | indirizzo target1
+   | *target+2 | *target  | indirizzo target2 | indirizzo target1
    |----------------------|
    INDIRIZZI ALTI
    ```
    usando `%N\$x` printiamo target1 e `%N+1\$x` target2 (entambi in hex). 
-3. supponiamo che vogliamo scrivere negli indirizzi target 0x45434241: in memoria dovrebbe essere scritto così per essere poi letto correttamente:
+3. supponiamo che negli indirizzi target vogliamo **scrivere il valore** 0x45434241: in memoria dovrebbe essere scritto così per essere poi letto correttamente:
    ```
    INDIRIZZI ALTI
    |----------------------|
@@ -510,17 +511,17 @@ Vediamo passo passo:
    |----------------------|
    INDIRIZZI BASSI
    ```
-   quindi per prima cosa **dobbiamo scrivere 0x4241 in target2**
-4. seconda cosa da fare: **scrivere 0x4545 in target1**
+   quindi per prima cosa **dobbiamo scrivere 0x4241 in target+2**
+4. seconda cosa da fare: **scrivere 0x4545 in target**
 Graficamente, supponendo che l'indirizzo target sia 0xBFFFF6CC:
 ```
 INDIRIZZI ALTI
 |----------------------|
-| 0xBFFFF6CE (sotto +2)| posizione N+1
+| 0xBFFFF6CE(target +2)| posizione N+1
 |----------------------|
 |      0xBFFFF6CC      | posizione N
 |----------------------|
-INDIRIZZI ALTI
+INDIRIZZI BASSI
 
 INDIRIZZI ALTI
          <--- verso di lettura
@@ -530,11 +531,11 @@ INDIRIZZI ALTI
         |----------------------|
 +4 byte <--- verso di scrittura  +0 byte
 
-INDIRIZZI ALTI
+INDIRIZZI BASSI
 ```
 Quindi, la format string sarà:
 - 0x4241: in decimale questo è 16961
-- 0x4543: in decimale è 17731, ma è la parte più "a destra"/"in alto", quindi quella che scriviamo per seconda: quindi scriveremo tutto quello che abbiamo scritto fin'ora + quello che server per scrivere 17731 (tra poco sarà più chiaro)
+- 0x4543: in decimale è 17731, ma è la parte più "a destra"/"in alto", quindi quella che scriviamo per seconda: quindi scriveremo tutto quello che abbiamo scritto fin'ora + quello che serve per scrivere 17731 (tra poco sarà più chiaro)
   quindi 17731-16961 = 770
 - nella format string però dobbiamo prima di tutto scrivere i due target address: 2 word * 2 indirizzi = 8 byte gia scritti, e questi vengono contati da `%n`, quindo dobbiamo sottrarre a 16961 - 8 = 16953
 Finalmente abbiamo la format string: **"\cc\xf6\xff\xbf\xce\xf6\xff\xbf%16953c%N\$n%00770c%N+1\$n"**
