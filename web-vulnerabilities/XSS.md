@@ -145,4 +145,4 @@ L'implementazione dell'interpretazione corretta delle CSPs spetta ai browser. La
 ---
 Fonti:
 - Slides e lezioni dal corso
-- Gollmann: "Computer Security", cap. 18.3
+- Gollmann: "Computer Security", cap. 18.4
