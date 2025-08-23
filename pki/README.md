@@ -89,7 +89,20 @@ In che modo vengono applicati ripetutamente i cifrari a blocchi. Il concetto è 
 
 **Electronic CodeBook (ECB)**: la prima modalità, la più semplice: splitti ptx, cifri in parallelo e concateni i vari ctx. Enc è una PRP. 
 
+<img width=500 src="/.media/ecb.png" />
+
 **CounTeR Mode (CTR)**: encripta la chiave e poi XOR con ptx. Enc sempre PRP, quindi la parte nel box è un PRNG.   
+
+<img width=500 src="/.media/ctr.png" />
+
+Le due modalità precedenti sono sensibili al **Chosen Plaintext Attack** (CPA) essendo la cifratura deterministica (stesso ptx -> stesso ctx). Le possibili soluzioni a questo problema sono 2:
+- Rekeying o **Symmetric ratchering**: per ogni blocco cambi la chiave (n chiavi distinte, ogni chiave generata dalla precedente).
+
+  <img width=500 src="/.media/ratchering.png" />
+
+- Randomizzare la cifratura, aggiungendo casualità al blocco. Un modo è usare il **NOnce**, un numero pubblico scelto come numero iniziale una tantum come punto di partenza del CTR.
+
+  <img width=500 src="/.media/nonce-ctr.png" />
 
 ## Integrità
 
