@@ -140,9 +140,9 @@ Questo è uno scenario ideale ma ci si può avvicinare usando una **funzione di 
 
 L'output d è chiamato **digest**.
 
-Esempi concreti:
-- [SHA]()
-- [MD-5]()
+Implementazioni:
+- [**SHA**]()
+- [**MD-5**]()
 
 A questo punto possiamo costruire i MAC usando gli hash dei file (il risultato sono gli **HMAC**).
 
@@ -181,7 +181,7 @@ Implementazioni:
 - [**Firma digitale di El Gamal**]()
 
 ### Certificati elettronici
-La firma deve essere assegnata a
+La firma deve essere assegnata al corretto utente. L'autenticità della chiave pubblica (firma digitale) è garantita da un'altra firma: quella di un certificato emesso da una CA
 
 ---
 Fonti:
