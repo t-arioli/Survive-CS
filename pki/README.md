@@ -1,7 +1,6 @@
+# Crittografia
 | [Torna su](/README.md)|
 |------------------------------|
-
-# Crittografia
 Lo studio delle tecniche che permettono una comunicazione e una conservazione dei dati sicure in presenza di attaccanti. Definiamo **cryptosystem** (crittosistema) un sistema che prende in input un testo in chiaro (**plaintext**) e usando una funzione reversibile che prende in input (anche) una **chiave**, lo trasforma in uno testo cifrato (**ciphertext**) da cui è sempre possibile recuperare il testo originale soddisfatte le giuste condizioni.
 
 In termini più matematici: 
@@ -18,7 +17,8 @@ Vorremmo che il nostro crittosistema possedesse queste proprietà:
 - **Autenticità**: i dati e la loro origine sono certificati.
 - **Non ripudiabilità** dei dati creati.
 
-## Confidenzialità
+## Crittografia simmetrica
+### Confidenzialità
 Impedire a chiunque non autorizzato di essere in grado di comprendere i dati cifrati. Un attaccante può infatti recuperare questi, conoscere un sottoinsieme di testi in chiaro, manomettere i dati e osservare le reazioni di un’entità in grado di decifrare. Vogliamo un cifrario perfettamente sicuro, cioè il cui testo cifrato non da alcuna informazione su quale possa essere il testo in chiaro.
 
 ---
@@ -103,7 +103,7 @@ Le due modalità precedenti sono sensibili al **Chosen Plaintext Attack** (CPA) 
 
   <img width=500 src="/.media/nonce-ctr.png" />
 
-## Integrità
+### Integrità
 Fin'ora abbiamo visto come ottenere la confidenzialità dei dati, ma cambiare un testo cifrato comporta a cambiamenti prevedibili nel testo in chiaro originale: modificando ctx, da esso si può ottenere un ptx valido (valido != sensato) (**decryption attacks**). Per risolvere questo problema o si disegnano meccanismo di cifratura che garantiscano la non modificabilità del testo cifrato ('o fai te? davvero complicato) oppure si introducono dei meccanismi che garantiscano l'**integrità dei dati**.
 
 ### Message Authentication Codes (MAC)
@@ -145,15 +145,46 @@ Esempi concreti:
 
 A questo punto possiamo costruire i MAC usando gli hash dei file (il risultato sono gli **HMAC**).
 
-## Sistemi a chiave asimmetrica
+## Crittografia asimmetrica
+A questo punto vorremmo degli strumenti per una comunicazione sicura su un canale pubblico (non sicuro). 
 
-### Scambio di chiavi di Diffie-Hellman
-> [Vedi voce]()
->
+Invece di concentrarci su modelli di attacco brute-force visti fin'ora (dove il modello d'attacco era enumerare tutte le possibili chiavi) ora il modello d'attacco si basa su ascoltare la conversazione sul canale pubblico, senza poterla alterare. Quindi l'attaccante deve risolvere altri problemi (come ad esempio, fattorizzare dei numeri) per poter avere accesso ai messaggi in chiaro (goal finale).
+
+### Key Agreement
+Stabilire segreti condivisi (una chiave simmetrica segreta) costruiti su uno scambio di chiavi in un canale pubblico.
+- [Scambio di chiavi di **Diffie-Hellman**]()
+
+### Public Key Encryption
+I dati vengono cifrati usando una coppia di chiavi: una chiave per la cifratura (**chiave pubblica**) e un'altra per la decifratura (**chiave privata**). Tutti possono cifrare ma solo il destinatario può decifrare. Le due chiavi non sono correlate.
+
+Implementazioni:
+- [**RSA**]()
+- [**Sistema di cifratura di El Gamal**]()
+
+### Sistemi di cifratura ibridi
+La cifratura asimmetrica è molto inefficiente in termini temporali. Si preferisce quindi un sistema ibrido:
+- i data vengono cifrati con una chiave simmetrica causale
+- la chiave simmetrica casuale viene cifrata asimmetricamente con la chiave pubblica del destinatario.
+
+<img width=500 src="/.media/hybrid.png" />
+
+### Firme digitali
+Dobbiamo avere la garanzia che la chiave pubblica del destinatario sia _effettivamente di quel destinatario_. Vorremmo quindi verificare l'autenticità di essa senza un pre accordo (dato che ci serve subito prima di stabilire una connessione sicura). Le **firme digitali** certificano questo e non possono essere ripudiate.
+
+Di base è il meccanismo inverso della crittografia a chiave pubblica: una chiave per cifrare (**chiave privata**) e una chiave per decifrare (**chiave pubblica**). Tutti possono decifrare la firma (con la chiave pubblica) ma solo il proprietario può costruirla.
+
+Usata per validare (l'hash dei) documenti o l'accesso di utenti (invece che la password si richiede allo user di firmare una stringa casuale).
+
+Implementazioni:
+- [**RSA**]()
+- [**Firma digitale di El Gamal**]()
+
+### Certificati elettronici
+La firma deve essere assegnata a
 
 ## Teoria dell'Informazione
 
-# Autenticazione
+## Autenticazione
 
 # Access Control
 
