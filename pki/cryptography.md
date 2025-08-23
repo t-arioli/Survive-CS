@@ -183,12 +183,6 @@ Implementazioni:
 ### Certificati elettronici
 La firma deve essere assegnata a
 
-## Teoria dell'Informazione
-
-## Autenticazione
-
-# Access Control
-
 ---
 Fonti:
 - Slides e lezioni del corso
