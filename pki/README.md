@@ -105,6 +105,15 @@ Le due modalità precedenti sono sensibili al **Chosen Plaintext Attack** (CPA) 
   <img width=500 src="/.media/nonce-ctr.png" />
 
 ## Integrità
+Fin'ora abbiamo visto come ottenere la confidenzialità dei dati, ma cambiare un testo cifrato comporta a cambiamenti prevedibili nel testo in chiaro originale: modificando ctx, da esso si può ottenere un ptx valido (valido != sensato) (**decryption attacks**). Per risolvere questo problema o si disegnano meccanismo di cifratura che garantiscano la non modificabilità del testo cifrato ('o fai te? davvero complicato) oppure si introducono dei meccanismi che garantiscano l'**integrità dei dati**.
+
+### Message Authentication Codes (MAC)
+
+Una sorta di tag che certifica che il messaggio non è stato alterato. Garantisce la non alterazione (ma non garantisce nulla sull'autenticazione, dice solo "è come uscito dal cifrario"). È composto da una coppia di funzioni:
+
+### Hash
+
+## Sistemi a chiave asimmetrica
 
 ## Teoria dell'Informazione
 
