@@ -80,9 +80,8 @@ La scelta di i (quanto è lunga la chiave) è per rendere 2^i tentativi uno sfor
 
 ### Implementazioni di cifrari a blocchi
 
-**AES**
-
-**DES**
+- [**Data Encryption Standard**](./DES.md)
+- [**Advanced Encryption Standard**](./AES.md)
 
 ### Modalità di cifratura
 In che modo vengono applicati ripetutamente i cifrari a blocchi. Il concetto è splittare il plaintext e applicare il cifrario a blocchi a solo queste parti per poi ricombinare il risultato nel ctx.
@@ -108,10 +107,43 @@ Le due modalità precedenti sono sensibili al **Chosen Plaintext Attack** (CPA) 
 Fin'ora abbiamo visto come ottenere la confidenzialità dei dati, ma cambiare un testo cifrato comporta a cambiamenti prevedibili nel testo in chiaro originale: modificando ctx, da esso si può ottenere un ptx valido (valido != sensato) (**decryption attacks**). Per risolvere questo problema o si disegnano meccanismo di cifratura che garantiscano la non modificabilità del testo cifrato ('o fai te? davvero complicato) oppure si introducono dei meccanismi che garantiscano l'**integrità dei dati**.
 
 ### Message Authentication Codes (MAC)
-
 Una sorta di tag che certifica che il messaggio non è stato alterato. Garantisce la non alterazione (ma non garantisce nulla sull'autenticazione, dice solo "è come uscito dal cifrario"). È composto da una coppia di funzioni:
+- Compute_Tag(string, key) ritorna un tag per la stringa in input
+- Verify_Tag(string, tag, key) ritorna true o false
+
+Il modello dell'attacante ideale è il seguente:
+- conosce qualsiasi coppia <messaggio, tag> che vuole
+- non può forgiare un tag valido per un messaggio che non conosce, né può combinare tag esistenti per ottenere tag validi su messaggi inesistenti
+
+L'entità che crea tag (implementa Compute_tag()) e l'entità che li verifica (implementa Verify_Tag()) devono conoscere la stessa chiave (banale). Inoltre, per garantire la proprietà di **non ripudiabilità** il tag emesso dal verificatore è anche esso un tag valido. 
+
+Un MAC si costruisce con una **Cyper Block Chaining (CBC)** in cui l'output di ogni blocco è XOR con ptx e mandato in input al blocco successivo.
+
+<img width=500 src="/.media/cbc.png" />
+
+> Il CBC-MAC è sicuro solo per messaggi senza prefisso. Infatti è possibile, avendo il MAC di un messaggio M0 e il MAC di un messaggio M1, costruire un MAC valido: MAC-M0 XOR (primo blocco del MAC-M1) e otteniamo un MAC di un messaggio che ha M0 con prefisso e il primo pezzo di M1 in coda. È un tag valido per un messaggio eventualmente costruito proprio così. La soluzione è usare una lunghezza fissa di blocchi.
+>
+
+Usi pratici del MAC sono:
+- [HTTP Cookies](): il server computa Compute_Tag(cookie, k) e salva <cookie, tag> per verificarlo ad ogni HTTP Request che riceve
+- [SYN Cookies]()
+- [TOTP/HOTP]()
 
 ### Hash
+Verify_Tag(string, tag, key) richiede l'intera string, quindi l'intero file. Sarebbe bello avere stringhe corte e di lunghezza fissa indipendentemente dalla dimensioni del file che rappresentano il file stesso. 
+
+Questo è uno scenario ideale ma ci si può avvicinare usando una **funzione di hash** H:{0,1}* -> {0,1}^l in cui i seguenti problemi sono computazionalmente complessi:
+- dato d = H(s), trovare s (immagine forte)
+- dati d = H(s) e s, trovare r != s tale che H(r) = H(s) (immagine debole)
+- trovare r,s con r != s tali che H(r) = H(s) (collisione)
+
+L'output d è chiamato **digest**.
+
+Esempi concreti:
+- [SHA]()
+- [MD-5]()
+
+A questo punto possiamo costruire i MAC usando gli hash dei file (il risultato sono gli **HMAC**).
 
 ## Sistemi a chiave asimmetrica
 
@@ -123,3 +155,5 @@ Una sorta di tag che certifica che il messaggio non è stato alterato. Garantisc
 
 ---
 Fonti:
+- Slides e lezioni del corso
+- ["Why does CBC-MAC need prefix-free inputs to be a good PRF?"](https://crypto.stackexchange.com/questions/11439/why-does-cbc-mac-need-prefix-free-inputs-to-be-a-good-prf#:~:text=Because%20CBC%2DMAC%20with%20inputs,domain%20is%20not%20prefix%2Dfree)
