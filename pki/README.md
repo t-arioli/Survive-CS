@@ -37,7 +37,59 @@ Impedire a chiunque non autorizzato di essere in grado di comprendere i dati cif
 **Congettura di Nash**: consideriamo un cifrario con una chiave finita di lunghezza 𝜆 bit. Se le parti della chiave interagiscono in modo complesso nella determinazione dei loro effetti sul ciphertext, allora lo sforzo dell’attaccante per rompere il cifrario è dell’ordine di O(2^𝜆), mentre il proprietario della chiave impiega un effort di O(λ^2) per cifrare/decifrare. Per valori grandi di 𝜆 la differenza nello sforzo computazionale rende l'attacco impraticabile. 
 > Per risolvere il cifrario devi per forza aver risolto un problema complesso in maniera efficiente (non a caso)
 ---
-Costruire quindi un crittosistema (cifrario) tale che un attacco di successo implica aver risolto un problema computazionalmente complesso (equazioni non lineari, fattorizzazioni, logaritmi discreti, ...).
+Costruire quindi un crittosistema (cifrario) tale che un attacco di successo implica aver risolto un problema computazionalmente complesso (equazioni non lineari, fattorizzazioni, logaritmi discreti, ...). Il processo per provare la sicurezza di un sistema è:
+- Definire un attaccante _ideale_ cioè con il massimo possibile delle risorse (punto di partenza del modello)
+- Basare la sicurezza su un problema noto intrattabile 
+- Dimostrare che se un attaccante non ideale riuscisse a violare il sistema implicherebbe che avrebbe risolto quel problema intrattabile. Lo rappresentiamo con una funzione polinomiale (non è un attaccante ideale).
+
+### Cryptographically Safe Pseudorandom Number Generators (CSPRNG)
+Funzioni generatrici di numeri pseudocasuali crittograficamente sicure
+> **Cifrario di Vernam**: ctx = ptx XOR k
+>
+
+> Ipotesi:
+> - vogliamo usare una chiave finita per il cifrario di Vernam, con k lunga quanto ptx
+> - l'attaccante può fare solo computazioni polinomiali poly(i)
+>
+
+Generiamo k con una funzione deterministica PRNG:{0,1}^i -> {0,1}^(i+j) il cui output _non può essere distinto_ da un campionamento causale uniforme su {0,1}^(i+j) in O(poly(i)) (cioè l'ouput di una funzione scelta a caso). j è l'elasticità (**stretch**).
+
+In pratica non è possibile **provare** che una funzione sia CSPRNG, in quanto implicherebbe aver provato P != NP. È possibile costruirle partendo da un altro blocco: le **PseudoRandom Permutations** (PRP).
+
+---
+**Random Functions**: consideriamo un insieme di funzioni { f:{0,1}^in -> {0,1}^out }. Ogni funzione è una tabella con 2^in righe e ogni riga ha out valori. Il numero totale di funzioni è #F = (2^out)^(2^in)
+> **Campionamento**: scegliere una funzione tra quelle nell'insieme F
+>
+
+---
+
+**PseudoRandom Functions**: una funzione prf:{0,1}^in->{0,1}^out che prende un input e un seed di l bits (**parametrizzata da un seed**: il seed determina la funzione, quindi diversi seed producono diverse funzioni. Da un seed si possono calcolare tutti i possibili valori in output della funzione). È impossibile distinguerla da una funzione campionata da un insieme di funzioni random.
+
+---
+**PseudoRandom Permutations**: PRF ma biiettiva (quindi anche in = out). Da in input genera un output della stessa size. Come sopra è determinata dal seed (che ormai possiamo chiamare chiave). Le PRP vengono chiamate anche **blocchi**.
+
+Nessuna PRP formalmente provata esiste, in quanto implicherebbe P != NP. La costruzione tipica quindi è la seguente:
+- si parte da un piccola funzione booleana iniettiva con un input e una chiave (seed)
+- si ricomputa questa funzione sull'output del punto precedente + chiave tot. volte (**funzione iterativa**)
+
+Un **cifrario a blocchi** (cifrario basato sui blocchi, vedi sopra) è considerato rotto se, in meno di 2^i operazioni (i = lunghezza della chiave) è possibile:
+- derivare l'input dall'output senza chiave
+- derivare la chiave
+- identificare non uniformità nell'ouput (noti ripetezioni/correlazioni con l'input)
+La scelta di i (quanto è lunga la chiave) è per rendere 2^i tentativi uno sforzo non sostenibile.
+
+### Implementazioni di cifrari a blocchi
+
+**AES**
+
+**DES**
+
+### Modalità di cifratura
+In che modo vengono applicati ripetutamente i cifrari a blocchi. Il concetto è splittare il plaintext e applicare il cifrario a blocchi a solo queste parti per poi ricombinare il risultato nel ctx.
+
+**Electronic CodeBook (ECB)**: la prima modalità, la più semplice: splitti ptx, cifri in parallelo e concateni i vari ctx. Enc è una PRP. 
+
+**CounTeR Mode (CTR)**: encripta la chiave e poi XOR con ptx. Enc sempre PRP, quindi la parte nel box è un PRNG.   
 
 ## Integrità
 
