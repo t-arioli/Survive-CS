@@ -147,6 +147,10 @@ A questo punto possiamo costruire i MAC usando gli hash dei file (il risultato s
 
 ## Sistemi a chiave asimmetrica
 
+### Scambio di chiavi di Diffie-Hellman
+> [Vedi voce]()
+>
+
 ## Teoria dell'Informazione
 
 # Autenticazione
