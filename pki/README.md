@@ -1,6 +1,7 @@
 # Crittografia
 | [Torna su](/README.md)|
 |------------------------------|
+
 Lo studio delle tecniche che permettono una comunicazione e una conservazione dei dati sicure in presenza di attaccanti. Definiamo **cryptosystem** (crittosistema) un sistema che prende in input un testo in chiaro (**plaintext**) e usando una funzione reversibile che prende in input (anche) una **chiave**, lo trasforma in uno testo cifrato (**ciphertext**) da cui è sempre possibile recuperare il testo originale soddisfatte le giuste condizioni.
 
 In termini più matematici: 
