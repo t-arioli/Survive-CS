@@ -125,7 +125,7 @@ Il modello dell'attacante ideale è il seguente:
 - conosce qualsiasi coppia <messaggio, tag> che vuole
 - non può forgiare un tag valido per un messaggio che non conosce, né può combinare tag esistenti per ottenere tag validi su messaggi inesistenti
 
-L'entità che crea tag (implementa Compute_tag()) e l'entità che li verifica (implementa Verify_Tag()) devono conoscere la stessa chiave (banale). Inoltre, per garantire la proprietà di **non ripudiabilità** il tag emesso dal verificatore è anche esso un tag valido. 
+L'entità che crea tag (implementa `Compute_tag()`) e l'entità che li verifica (implementa `Verify_Tag()`) devono conoscere la stessa chiave (banale). Inoltre, per garantire la proprietà di **non ripudiabilità** il tag emesso dal verificatore è anche esso un tag valido. 
 
 Un MAC si costruisce con una **Cyper Block Chaining (CBC)** in cui l'output di ogni blocco è XOR con ptx e mandato in input al blocco successivo.
 
