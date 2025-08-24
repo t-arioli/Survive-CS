@@ -135,7 +135,7 @@ Un MAC si costruisce con una **Cyper Block Chaining (CBC)** in cui l'output di o
 >
 
 Usi pratici del MAC sono:
-- [HTTP Cookies](../web-vulnerabilities/README.md#cookies): il server computa Compute_Tag(cookie, k) e salva <cookie, tag> per verificarlo ad ogni HTTP Request che riceve
+- [HTTP Cookies](../web-vulnerabilities/README.md#cookies): il server computa `Compute_Tag(cookie, k)` e salva <cookie, tag> per verificarlo ad ogni HTTP Request che riceve
 - [SYN Cookies](../network-security/NetworkProtocolAttacks.md#syn-flood)
 - [TOTP/HOTP](./Authentication.md#tokens)
 
