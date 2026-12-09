@@ -6,7 +6,8 @@ Lo studio delle tecniche che permettono una comunicazione e una conservazione de
 
 Definiamo **cryptosystem** (crittosistema) un sistema che prende in input un testo in chiaro (**plaintext**) e usando una funzione reversibile che prende in input (anche) una **chiave**, lo trasforma in uno testo cifrato (**ciphertext**) da cui è sempre possibile recuperare il testo originale soddisfatte le giuste condizioni.
 
-In termini più matematici, siano  $$P = {\lbrace 0,1 \rbrace}^l , C = {\lbrace 0,1 \rbrace}^m , K = {\lbrace 0,1\rbrace}^k$$ con l, m, k lunghezza di ptx, ctx e key:
+In termini più matematici, siano  $$P = {\lbrace 0,1 \rbrace}^l , C = {\lbrace 0,1 \rbrace}^m , K = {\lbrace 0,1\rbrace}^k$$ 
+con l, m, k lunghezza di ptx, ctx e key:
 - $$E(p,k) : P x K \to C$$ è una funzione (**encryption function**) definita sugli insiemi di plaintexts e keys e che ha come codominio l'insieme dei ciphertexts C. P è l'insieme di tutti i possibili testi in chiaro, C è l'insieme di tutti i possibili testi cifrati e K è l'insieme detto **spazio di chiavi**. 
 - $$D(p,k) : C x K \to P$$ è una (**decryption function**) definita sugli insiemi di ciphertexts e keys e che ha come codominio l'insieme dei plaintexts P.
 > La definizione vale per qualsiasi insieme P, C, K ma dato che qualsiasi alfabeto può essere rappresentato come binario considero solo questa per semplicità, tanto non cambia nulla
@@ -40,6 +41,8 @@ Nel modello di attacco, un attaccante può infatti recuperare questi (**eavesdro
 | Teorema di Shannon |
 |---------------------|
 | Qualsiasi cifrario simmetrico $$<P,K,C,E,D>$$ con \|P\| = \|K\| = \|C\| è perfettamente sicuro se e solo se: <br> - ogni chiave è usata con probabilità $$\frac{1}{\|K\|}$$ <br> - per ogni coppia (ptx, ctx) esiste una e una sola chiave tale che $$E(ptx, k) = ctx$$ (e di conseguenza $$D(ctx, k) = ptx$$) |
+
+> [Vedi sezione **"Teoria dell'informazione"**](./InformationTheory.md)
 
 | Congettura di Nash |
 |---|
